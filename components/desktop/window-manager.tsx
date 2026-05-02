@@ -52,7 +52,6 @@ interface WindowManagerProps {
   onFocus: (id: string) => void;
   onMove: (id: string, x: number, y: number) => void;
   onOpenProject: (id: string) => void;
-  onCloseProject: () => void;
 }
 
 export function WindowManager({
@@ -74,7 +73,6 @@ export function WindowManager({
   onFocus,
   onMove,
   onOpenProject,
-  onCloseProject,
 }: WindowManagerProps) {
   const accent = ACCENT_PRESETS[accentKey].hex;
 
@@ -83,7 +81,7 @@ export function WindowManager({
       const project = projects.find((p) => p.id === activeProjectId);
       if (!project) return null;
       return (
-        <ProjectDetailWindow project={project} theme={theme} onClose={onCloseProject} />
+        <ProjectDetailWindow project={project} theme={theme} />
       );
     }
 

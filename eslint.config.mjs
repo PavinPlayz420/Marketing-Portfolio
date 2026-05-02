@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "scaffold-temp/**",
+    // Prototype/archive files — not part of the Next.js app
+    "marketing-portfolio/**",
+    "docs/**",
   ]),
 ]);
 

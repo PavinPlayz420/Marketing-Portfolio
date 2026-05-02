@@ -36,7 +36,18 @@ export const LIGHT = {
   borderMid:    'rgba(0,0,0,0.18)',
 } as const;
 
-export type Theme = typeof DARK;
+export type Theme = {
+  bg: string;
+  bgSurface: string;
+  bgHover: string;
+  bgWindow: string;
+  fgPrimary: string;
+  fgSecondary: string;
+  fgMuted: string;
+  borderSubtle: string;
+  borderDim: string;
+  borderMid: string;
+};
 
 export const SHADOW = {
   window: '0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06)',

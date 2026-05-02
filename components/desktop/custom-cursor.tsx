@@ -24,9 +24,10 @@ export function CustomCursor({ accent }: CustomCursorProps) {
 
   useEffect(() => {
     if (!isPointerFineAndMotionOk()) return;
-    setEnabled(true);
 
     const onMove = (e: MouseEvent) => {
+      // Enable cursor on first actual mouse move to avoid position glitch at (0,0)
+      setEnabled(true);
       dotPos.current = { x: e.clientX, y: e.clientY };
     };
     document.addEventListener("mousemove", onMove);

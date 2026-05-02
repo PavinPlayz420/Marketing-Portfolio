@@ -12,10 +12,9 @@ type Tab = "overview" | "process" | "outcomes";
 interface ProjectDetailWindowProps {
   project: Project;
   theme: Theme;
-  onClose: () => void;
 }
 
-export function ProjectDetailWindow({ project, theme, onClose: _onClose }: ProjectDetailWindowProps) {
+export function ProjectDetailWindow({ project, theme }: ProjectDetailWindowProps) {
   const [tab, setTab] = useState<Tab>("overview");
 
   function tabStyle(t: Tab): React.CSSProperties {

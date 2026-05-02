@@ -68,12 +68,15 @@ export function DesktopShell({
   const accent = ACCENT_PRESETS[accentKey].hex;
   const accentRgb = ACCENT_PRESETS[accentKey].rgb;
 
-  // Restore persisted preferences
+  // Restore persisted preferences — deferred to avoid synchronous setState in effect
   useEffect(() => {
     const savedMode = localStorage.getItem("desktop-mode") as "dark" | "light" | null;
     const savedAccent = localStorage.getItem("desktop-accent") as AccentKey | null;
-    if (savedMode === "dark" || savedMode === "light") setMode(savedMode);
-    if (savedAccent && savedAccent in ACCENT_PRESETS) setAccentKey(savedAccent);
+    const id = setTimeout(() => {
+      if (savedMode === "dark" || savedMode === "light") setMode(savedMode);
+      if (savedAccent && savedAccent in ACCENT_PRESETS) setAccentKey(savedAccent);
+    }, 0);
+    return () => clearTimeout(id);
   }, []);
 
   // Apply CSS custom properties for accent + mode
@@ -156,10 +159,6 @@ export function DesktopShell({
     [openWindow],
   );
 
-  const closeProject = useCallback(() => {
-    closeWindow("window-project-detail");
-  }, [closeWindow]);
-
   const toggleMode = useCallback(() => {
     setMode((m) => {
       const next = m === "dark" ? "light" : "dark";
@@ -234,7 +233,6 @@ export function DesktopShell({
         onFocus={focusWindow}
         onMove={moveWindow}
         onOpenProject={openProject}
-        onCloseProject={closeProject}
       />
 
       <Taskbar
