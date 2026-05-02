@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paven Gopala Krishnan — Portfolio OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a0b}
+#root{width:100%;height:100%}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a2a30;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#3a3a44}
+::selection{background:rgba(77,217,192,0.22);color:#e8e8ec}
+@keyframes winOpen{from{opacity:0;transform:scale(0.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes bootLine{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulseGreen{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes settingsOpen{from{opacity:0;transform:translateY(8px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes staggerIn{from{opacity:0;transform:translateY(10px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes monitorPulse{0%,100%{opacity:0.7}50%{opacity:1}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100vh)}}
+.win-enter{animation:winOpen 300ms cubic-bezier(0.16,1,0.3,1) both}
+.boot-line{animation:bootLine 180ms cubic-bezier(0.16,1,0.3,1) both}
+.settings-open{animation:settingsOpen 200ms cubic-bezier(0.16,1,0.3,1) both}
+.stagger-in{animation:staggerIn 350ms cubic-bezier(0.16,1,0.3,1) both}
+canvas{display:block}
+/* Custom cursor */
+*{cursor:none!important}
+.cur-default,.cur-pointer{pointer-events:none;position:fixed;top:0;left:0;z-index:99999;transform-origin:center}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+
+
+// ─── ACCENT PALETTES ──────────────────────────────────────────────────────
+const ACCENTS = {
+  cyan: { name: 'Cyan', dark: '#4dd9c0', light: '#1a9e8a', dimD: 'rgba(77,217,192,0.12)', dimL: 'rgba(26,158,138,0.10)', glowD: 'rgba(77,217,192,0.06)', glowL: 'rgba(26,158,138,0.05)', textD: '#001a14', textL: '#f0ede6' },
+  blue: { name: 'Blue', dark: '#4d9ef5', light: '#2272cc', dimD: 'rgba(77,158,245,0.12)', dimL: 'rgba(34,114,204,0.10)', glowD: 'rgba(77,158,245,0.06)', glowL: 'rgba(34,114,204,0.05)', textD: '#001428', textL: '#f0f0f6' },
+  violet: { name: 'Violet', dark: '#9d7ef5', light: '#7054d4', dimD: 'rgba(157,126,245,0.12)', dimL: 'rgba(112,84,212,0.10)', glowD: 'rgba(157,126,245,0.06)', glowL: 'rgba(112,84,212,0.05)', textD: '#0d0014', textL: '#f0eef6' },
+  magenta: { name: 'Magenta', dark: '#d94d8a', light: '#b8366e', dimD: 'rgba(217,77,138,0.12)', dimL: 'rgba(184,54,110,0.10)', glowD: 'rgba(217,77,138,0.06)', glowL: 'rgba(184,54,110,0.05)', textD: '#1a0010', textL: '#f6eef2' },
+  amber: { name: 'Amber', dark: '#f5c842', light: '#b87c10', dimD: 'rgba(245,200,66,0.12)', dimL: 'rgba(184,124,16,0.10)', glowD: 'rgba(245,200,66,0.06)', glowL: 'rgba(184,124,16,0.05)', textD: '#1a1400', textL: '#1a1400' },
+  red: { name: 'Red', dark: '#e84040', light: '#c42828', dimD: 'rgba(232,64,64,0.12)', dimL: 'rgba(196,40,40,0.10)', glowD: 'rgba(232,64,64,0.06)', glowL: 'rgba(196,40,40,0.05)', textD: '#1a0000', textL: '#f6eeee' }
+};
+
+// ─── TRANSLATIONS ─────────────────────────────────────────────────────────
+const LANG = {
+  en: {
+    code: 'EN', name: 'English',
+    headline: 'Cross-Border Marketing Intern',
+    subheadline: 'Content · Social Media · Analytics · Campaign Reporting',
+    availability: 'Open to internship & junior marketing roles',
+    location: 'Singapore',
+    openFolder: 'Click a folder to open',
+    clickToOpen: 'Click to open',
+    watermark: 'Portfolio',
+    status: 'STATUS',
+    online: 'ONLINE',
+    quickAccess: 'QUICK ACCESS',
+    viewProjects: 'View Projects',
+    downloadResume: 'Download Resume',
+    certifications: 'Certifications',
+    contact: 'Contact',
+    folders: { projects: 'Projects', certifications: 'Certifications', resume: 'Resume', skills: 'Skills', about: 'About Me', contact: 'Contact' },
+    folderCounts: { projects: '4 items', certifications: '6 items', resume: '2 files', skills: '6 groups', about: '4 items', contact: '4 links' },
+    verified: 'VERIFIED', inProgress: 'IN PROGRESS', planned: 'PLANNED', draft: 'DRAFT',
+    noteLabel: 'NOTE',
+    settings: 'SETTINGS',
+    theme: 'Theme', accentColor: 'Accent Color', language: 'Language',
+    dark: 'Dark', light: 'Light',
+    bootLines: ['> BIOS v2.4.1 · Portfolio OS', '> Mounting /content/projects... OK', '> Mounting /content/certifications... OK', '> Loading window manager... OK', '> Starting desktop shell...', '', '[root@portfolio ~]$ _'],
+    getInTouch: 'Get in touch_',
+    contactNote: 'Open to internship and junior marketing opportunities.',
+    lastUpdated: 'Last updated',
+    replaceNote: 'Resume files are placeholder paths. Replace in public/files/ with the actual PDFs.',
+    education: 'EDUCATION', experience: 'EXPERIENCE', languages: 'LANGUAGES',
+    type: 'TYPE', problem: 'PROBLEM', role: 'ROLE', tools: 'TOOLS', skills: 'SKILLS DEMONSTRATED',
+    process: 'PROCESS', outcomes: 'OUTCOMES',
+    overview: 'overview', processTab: 'process', outcomesTab: 'outcomes'
+  },
+  zh: {
+    code: 'ZH', name: '中文',
+    headline: '跨境营销实习生',
+    subheadline: '内容策划 · 社交媒体 · 数据分析 · 营销报告',
+    availability: '寻找实习及初级营销职位',
+    location: '新加坡',
+    openFolder: '点击文件夹打开',
+    clickToOpen: '点击打开',
+    watermark: '作品集',
+    status: '状态',
+    online: '在线',
+    quickAccess: '快速访问',
+    viewProjects: '查看项目',
+    downloadResume: '下载简历',
+    certifications: '资质认证',
+    contact: '联系我',
+    folders: { projects: '项目', certifications: '认证', resume: '简历', skills: '技能', about: '关于我', contact: '联系' },
+    folderCounts: { projects: '4个项目', certifications: '6个认证', resume: '2个文件', skills: '6个分组', about: '4项内容', contact: '4个链接' },
+    verified: '已认证', inProgress: '进行中', planned: '计划中', draft: '草稿',
+    noteLabel: '注意',
+    settings: '设置',
+    theme: '主题', accentColor: '主题色', language: '语言',
+    dark: '深色', light: '浅色',
+    bootLines: ['> BIOS v2.4.1 · 作品集系统', '> 加载 /content/projects... 完成', '> 加载 /content/certifications... 完成', '> 启动窗口管理器... 完成', '> 启动桌面环境...', '', '[root@portfolio ~]$ _'],
+    getInTouch: '联系我_',
+    contactNote: '欢迎联系 · 开放实习及初级职位',
+    lastUpdated: '最后更新',
+    education: '教育背景', experience: '工作经历', languages: '语言能力',
+    type: '类型', problem: '问题背景', role: '担任角色', tools: '使用工具', skills: '展示技能',
+    process: '实施过程', outcomes: '项目成果',
+    overview: '概述', processTab: '过程', outcomesTab: '成果',
+    replaceNote: '简历文件为占位路径，请将实际PDF替换至 public/files/ 目录。'
+  },
+  ms: {
+    code: 'MS', name: 'Melayu',
+    headline: 'Pelatih Pemasaran Rentas Sempadan',
+    subheadline: 'Kandungan · Media Sosial · Analitik · Laporan Kempen',
+    availability: 'Terbuka untuk peluang latihan & pemasaran junior',
+    location: 'Singapura',
+    openFolder: 'Klik folder untuk buka',
+    clickToOpen: 'Klik untuk buka',
+    watermark: 'Portfolio',
+    status: 'STATUS',
+    online: 'DALAM TALIAN',
+    quickAccess: 'AKSES PANTAS',
+    viewProjects: 'Lihat Projek',
+    downloadResume: 'Muat Turun Resume',
+    certifications: 'Sijil',
+    contact: 'Hubungi',
+    folders: { projects: 'Projek', certifications: 'Sijil', resume: 'Resume', skills: 'Kemahiran', about: 'Tentang Saya', contact: 'Hubungi' },
+    folderCounts: { projects: '4 item', certifications: '6 item', resume: '2 fail', skills: '6 kumpulan', about: '4 item', contact: '4 pautan' },
+    verified: 'DISAHKAN', inProgress: 'DALAM PROSES', planned: 'DIRANCANG', draft: 'DRAF',
+    noteLabel: 'NOTA',
+    settings: 'TETAPAN',
+    theme: 'Tema', accentColor: 'Warna Aksen', language: 'Bahasa',
+    dark: 'Gelap', light: 'Cerah',
+    bootLines: ['> BIOS v2.4.1 · Portfolio OS', '> Memuatkan /content/projects... OK', '> Memuatkan /content/certifications... OK', '> Memuat pengurus tetingkap... OK', '> Memulakan shell desktop...', '', '[root@portfolio ~]$ _'],
+    getInTouch: 'Hubungi saya_',
+    contactNote: 'Terbuka kepada peluang latihan dan pemasaran junior.',
+    lastUpdated: 'Dikemaskini pada',
+    education: 'PENDIDIKAN', experience: 'PENGALAMAN', languages: 'BAHASA',
+    type: 'JENIS', problem: 'MASALAH', role: 'PERANAN', tools: 'ALATAN', skills: 'KEMAHIRAN',
+    process: 'PROSES', outcomes: 'HASIL',
+    overview: 'ringkasan', processTab: 'proses', outcomesTab: 'hasil',
+    replaceNote: 'Fail resume adalah laluan pemegang tempat. Gantikan dalam public/files/ dengan PDF sebenar.'
+  }
+};
+
+// ─── THEME TOKENS ─────────────────────────────────────────────────────────
+const makeTheme = (mode, accentKey) => {
+  const ac = ACCENTS[accentKey] || ACCENTS.cyan;
+  const accentVal = mode === 'dark' ? ac.dark : ac.light;
+  const accentDim = mode === 'dark' ? ac.dimD : ac.dimL;
+  const accentGlow = mode === 'dark' ? ac.glowD : ac.glowL;
+  const accentText = mode === 'dark' ? ac.textD : ac.textL;
+
+  if (mode === 'dark') return {
+    bg: '#0a0a0b', dotColor: 'rgba(255,255,255,0.035)',
+    surface1: '#111114', surface2: '#1a1a1f', surface3: '#242429', surface4: '#2e2e35',
+    border: '#2a2a30', borderMid: '#3a3a44', borderBright: '#4a4a58',
+    fg: '#e8e8ec', fgSec: '#8a8a96', fgMut: '#3a3a42',
+    accent: accentVal, accentDim, accentGlow, accentText,
+    accentBlue: '#4d9ef5', accentViolet: '#9d7ef5', accentMagenta: '#d94d8a', accentAmber: '#f5c842',
+    green: '#7ef57e', greenGlow: 'rgba(126,245,126,0.6)',
+    red: '#e84040', amber: '#f5c842',
+    sysbarBg: 'rgba(10,10,11,0.97)', sysbarBorder: '#181820',
+    taskbarBg: 'rgba(10,10,13,0.94)', taskbarBorder: '#1c1c22',
+    winTitlebar: '#161619', winTitlebarBorder: '#252530', winBody: '#0f0f12',
+    winBorder: '#252530', winBorderActive: '#3a3a44',
+    winShadow: `0 20px 60px rgba(0,0,0,0.95), 0 0 0 1px #3a3a44, 0 0 48px ${accentGlow}`,
+    winShadowInactive: '0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px #252530',
+    promptColor: accentVal, divider: '#1c1c22',
+    cardBg: '#0f0f12', cardBorder: '#252530', cardHoverBorder: `${accentVal}40`,
+    gridLineColor: 'rgba(255,255,255,0.03)'
+  };
+  return {
+    bg: '#f0ede6', dotColor: 'rgba(0,0,0,0.055)',
+    surface1: '#e8e4dc', surface2: '#dedad2', surface3: '#d0ccc4', surface4: '#c4c0b8',
+    border: '#c8c4bc', borderMid: '#b0aca4', borderBright: '#909088',
+    fg: '#1a1a1e', fgSec: '#5a5a60', fgMut: '#aaa9a0',
+    accent: accentVal, accentDim, accentGlow, accentText,
+    accentBlue: '#2272cc', accentViolet: '#7054d4', accentMagenta: '#b8366e', accentAmber: '#b87c10',
+    green: '#2a9e3a', greenGlow: 'rgba(42,158,58,0.5)',
+    red: '#c42828', amber: '#b87c10',
+    sysbarBg: 'rgba(240,237,230,0.98)', sysbarBorder: '#d0ccc4',
+    taskbarBg: 'rgba(232,228,220,0.97)', taskbarBorder: '#c8c4bc',
+    winTitlebar: '#d4d0c8', winTitlebarBorder: '#c0bcb4', winBody: '#e8e4dc',
+    winBorder: '#c8c4bc', winBorderActive: '#b0aca4',
+    winShadow: `0 8px 32px rgba(0,0,0,0.16), 0 0 0 1px #b0aca4, 0 0 20px ${accentGlow}`,
+    winShadowInactive: '0 4px 20px rgba(0,0,0,0.10), 0 0 0 1px #c8c4bc',
+    promptColor: accentVal, divider: '#d0ccc4',
+    cardBg: '#e8e4dc', cardBorder: '#c8c4bc', cardHoverBorder: `${accentVal}40`,
+    gridLineColor: 'rgba(0,0,0,0.04)'
+  };
+};
+
+const THEME_KEY = 'portfolio-os-theme-v2';
+const ACCENT_KEY = 'portfolio-os-accent-v2';
+const LANG_KEY = 'portfolio-os-lang-v2';
+const getSaved = (k, fallback) => {try {return localStorage.getItem(k) || fallback;} catch {return fallback;}};
+const getInitMode = () => getSaved(THEME_KEY, window.matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark');
+const getInitAccent = () => getSaved(ACCENT_KEY, 'cyan');
+const getInitLang = () => getSaved(LANG_KEY, 'en');
+
+// ─── CONTENT DATA ─────────────────────────────────────────────────────────
+const PROFILE = {
+  fullName: 'Paven Gopala Krishnan',
+  email: 'your-email@example.com',
+  linkedin: 'https://www.linkedin.com/in/your-linkedin-handle',
+  education: 'Temasek Polytechnic — Diploma in Marketing',
+  languages: ['English', 'Malay', 'Mandarin Chinese', 'Tamil']
+};
+
+const PROJECTS = [
+{ id: 'excel-dashboard', slug: 'real-time-excel-dashboard',
+  title: 'Real-Time Excel / Google Sheets Marketing Dashboard',
+  type: 'Marketing Analytics / Dashboard Automation',
+  status: 'completed', major: true,
+  summary: 'Spreadsheet-based dashboard for turning raw campaign data into a clearer, easier-to-update reporting view.',
+  problem: 'Raw campaign data can be difficult to interpret quickly. Aimed to make data easier to modify, update, and understand.',
+  role: 'Dashboard builder / data organiser',
+  tools: ['Excel', 'Google Sheets', 'Formulas', 'Scripts', 'Charts', 'Dashboard layout'],
+  skills: ['Excel', 'Google Sheets', 'Dashboard design', 'Campaign reporting', 'Data visualisation'],
+  process: ['Organised raw data into a structured spreadsheet workflow.', 'Used formulas to clean, calculate, and transform data.', 'Used scripts to support automated or semi-automated data updates.', 'Created dashboard sections to summarise key information visually.', 'Designed the output for simple interpretation by non-technical users.'],
+  outcomes: ['Produced a working spreadsheet-based dashboard.', 'Demonstrated formula use, scripting logic, dashboard layout, and reporting thinking.'],
+  reflections: ['This project reinforced the value of clear spreadsheet structure before building visuals.', 'Lightweight automation can make reporting workflows easier to maintain.'],
+  accentColor: '#15803d', icon: '⊞', tags: ['dashboard', 'excel', 'analytics'] },
+{ id: 'powerbi-dashboard', slug: 'power-bi-dashboard',
+  title: 'Power BI Data Visualisation Dashboard',
+  type: 'Business Intelligence / Data Visualisation',
+  status: 'completed', major: true,
+  summary: 'Power BI dashboard focused on visual analysis, filtering, and readable reporting layouts.',
+  problem: 'Structured data needs to be summarised visually so users can identify patterns more quickly.',
+  role: 'Dashboard designer / data analyst',
+  tools: ['Power BI', 'Data visualisation', 'Charts', 'Filters', 'Dashboard layout'],
+  skills: ['Power BI', 'Data visualisation', 'Dashboard design', 'Reporting', 'Insight communication'],
+  process: ['Imported and structured data for dashboard use.', 'Built visual charts and summary elements.', 'Added filters and slicers for easier exploration.', 'Designed dashboard layout for readability.', 'Highlighted key patterns and insights from the data.'],
+  outcomes: ['Created a Power BI dashboard for visual analysis and reporting.', 'Demonstrated business reporting, visualisation, and dashboard presentation skills.'],
+  reflections: ['This project sharpened layout decisions around what users should notice first.', 'Strengthened confidence in presenting structured data in a more exploratory format.'],
+  accentColor: '#d97706', icon: '◈', tags: ['power bi', 'dashboard', 'visualisation'] },
+{ id: 'content-plan', slug: 'cross-platform-content-plan',
+  title: 'Cross-Platform Content Planning Sample',
+  type: 'Social Media / Content Planning',
+  status: 'planned', major: false,
+  summary: 'Planned sample for adapting one campaign idea across Instagram, TikTok, Xiaohongshu, LinkedIn, and YouTube Shorts.',
+  problem: 'A single campaign idea rarely works the same way across every platform.',
+  role: 'Content planner',
+  tools: ['Canva', 'Platform research', 'Content mapping'],
+  skills: ['Content planning', 'Platform adaptation', 'Cross-border marketing'],
+  process: ['Define core message and audience goal.', 'Adapt message into platform-specific directions.', 'Map each platform to format and tone.'],
+  outcomes: ['Planned sample project for future expansion.'],
+  reflections: ['This project is intended to turn cross-platform thinking into a clearer portfolio artifact.'],
+  accentColor: '#0f766e', icon: '⊡', tags: ['content', 'social', 'cross-platform'] },
+{ id: 'research-snapshot', slug: 'competitor-research-snapshot',
+  title: 'Market & Competitor Research Snapshot',
+  type: 'Market Research / Competitor Analysis',
+  status: 'draft', major: false,
+  summary: 'Planned research comparing selected brands across positioning, platform use, and campaign opportunities.',
+  problem: 'Brand comparisons can become vague without a clear structure.',
+  role: 'Research analyst',
+  tools: ['Desk research', 'Comparison frameworks', 'Slides or sheets'],
+  skills: ['Competitor research', 'Market research', 'Positioning review'],
+  process: ['Select comparable brands and define comparison criteria.', 'Review positioning, platform usage, content style.', 'Summarise findings into a concise snapshot.'],
+  outcomes: ['Draft concept prepared for future portfolio expansion.'],
+  reflections: ['This project is intended to show structured marketing thinking beyond dashboards alone.'],
+  accentColor: '#9333ea', icon: '⊕', tags: ['research', 'competitors', 'positioning'] }];
+
+
+const CERTIFICATIONS = [
+{ id: 'cert-ga', title: 'Google Analytics Certification', issuer: 'Skillshop', status: 'completed', issueDate: '2025-11-29', skills: ['GA4', 'Reporting', 'Measurement', 'Campaign analysis'], featured: true, accentColor: '#ea580c', verificationUrl: 'https://skillshop.credential.net/placeholder-google-analytics', summary: 'GA4 certification for measurement, reporting, and insight generation.' },
+{ id: 'cert-hubspot', title: 'HubSpot Digital Marketing Certification', issuer: 'HubSpot Academy', status: 'in-progress', issueDate: null, skills: ['Digital marketing', 'Inbound basics'], featured: true, accentColor: '#f97316', verificationUrl: null, summary: 'In-progress certification to deepen digital marketing foundations.' },
+{ id: 'cert-tt1', title: 'TikTok Academy: TikTok Basics', issuer: 'TikTok Academy', status: 'planned', issueDate: null, skills: ['Platform fundamentals', 'Social media'], featured: false, accentColor: '#db2777', verificationUrl: null, summary: 'Planned certification for platform fundamentals.' },
+{ id: 'cert-tt2', title: 'TikTok Academy: Creative Production', issuer: 'TikTok Academy', status: 'planned', issueDate: null, skills: ['Creative production', 'Short-form planning'], featured: false, accentColor: '#db2777', verificationUrl: null, summary: 'Planned certification for short-form creative production.' },
+{ id: 'cert-canva', title: 'Canva Essentials', issuer: 'Canva', status: 'planned', issueDate: null, skills: ['Creative tools', 'Basic design'], featured: false, accentColor: '#0891b2', verificationUrl: null, summary: 'Planned credential to strengthen creative production skills.' },
+{ id: 'cert-semrush', title: 'Semrush Social Media Marketing', issuer: 'Semrush', status: 'planned', issueDate: null, skills: ['Social media marketing', 'Platform strategy'], featured: false, accentColor: '#7c3aed', verificationUrl: null, summary: 'Planned short course for social media marketing fundamentals.' }];
+
+
+const SKILL_GROUPS = [
+{ id: 'marketing', color: '#4d9ef5', icon: '▲', label: 'Marketing & Research', skills: ['Digital marketing', 'Content planning', 'Competitor research', 'Market research', 'SEO/SEM fundamentals', 'Customer journey mapping', 'A/B testing', 'Campaign reporting'] },
+{ id: 'analytics', color: '#4dd9c0', icon: '◈', label: 'Analytics & Reporting', skills: ['Google Analytics 4', 'Excel', 'Google Sheets', 'Power BI', 'Dashboard design', 'Data visualisation', 'Performance metrics'] },
+{ id: 'content', color: '#9d7ef5', icon: '◉', label: 'Content & Creative', skills: ['Canva', 'Basic Photoshop/Lightroom', 'ChatGPT', 'Short-form content planning'] },
+{ id: 'platforms', color: '#d94d8a', icon: '⊞', label: 'Platforms', skills: ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'LinkedIn', 'Google Ads', 'Meta Ads', 'Xiaohongshu', 'Douyin', 'Bilibili', 'WeChat'] },
+{ id: 'languages', color: '#7ef57e', icon: '文', label: 'Languages', skills: ['English (Working)', 'Malay (Working)', 'Mandarin Chinese (Working)', 'Tamil (Working)'] },
+{ id: 'technical', color: '#f5c842', icon: '⊡', label: 'Technical / Data', skills: ['Reach, engagement, CTR, CVR', 'Spreadsheet formula logic', 'Basic scripting awareness', 'BI dashboard layout'] }];
+
+
+const EDUCATION = [
+{ id: 'edu-tp', institution: 'Temasek Polytechnic', qualification: 'Diploma', field: 'Marketing',
+  startYear: '2024', endYear: '2027', status: 'current', location: 'Singapore',
+  coursework: ['Digital Marketing', 'Applied Analytics', 'Consumer Psychology', 'Marketing Strategy', 'SEO/SEM', 'Campaign reporting', 'A/B testing', 'Statistics', 'STP / 4Ps / 7Ps / positioning'],
+  summary: 'Diploma in Marketing with a focus on digital marketing and applied analytics.',
+  accentColor: '#0f766e' }];
+
+const RESUME_ASSETS = [
+{ id: 'resume-en', title: 'English Resume', titleZh: '英文简历', lang: 'EN', url: '/files/resume-en.pdf', updated: '2026-05-02', accentColor: '#1d4ed8' },
+{ id: 'resume-zh', title: 'Chinese Resume', titleZh: '中文简历', lang: 'ZH', url: '/files/resume-zh.pdf', updated: '2026-05-02', accentColor: '#0f766e' }];
+
+
+const DESKTOP_FOLDERS = [
+{ id: 'projects', icon: '▤', glyph: '项', accentColor: '#4d9ef5' },
+{ id: 'certifications', icon: '◈', glyph: '证', accentColor: '#ea580c' },
+{ id: 'resume', icon: '◧', glyph: '历', accentColor: '#4dd9c0' },
+{ id: 'skills', icon: '⊞', glyph: '能', accentColor: '#9d7ef5' },
+{ id: 'about', icon: '◉', glyph: '我', accentColor: '#7ef57e' },
+{ id: 'contact', icon: '◎', glyph: '联', accentColor: '#d94d8a' }];
+
+
+// ─── CONTEXT ──────────────────────────────────────────────────────────────
+const Ctx = React.createContext({ t: {}, mode: 'dark', accentKey: 'cyan', langKey: 'en', L: {} });
+const useC = () => React.useContext(Ctx);
+
+// ─── PARALLAX + DISTORTION CANVAS BACKGROUND ─────────────────────────────
+const ParallaxBg = ({ mode, accent }) => {
+  const canvasRef   = React.useRef(null);
+  const offscreenRef = React.useRef(null); // off-screen buffer for distortion source
+  const mouse  = React.useRef({ x: 0.5, y: 0.5 });
+  const target = React.useRef({ x: 0.5, y: 0.5 });
+  const vel    = React.useRef({ x: 0, y: 0 }); // velocity for ripple intensity
+  const rafRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width  = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    // Off-screen buffer — we draw the scene here, then sample it with distortion
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W; offscreen.height = H;
+    offscreenRef.current = offscreen;
+    const octx = offscreen.getContext('2d');
+
+    const isDark = mode === 'dark';
+    const bg     = isDark ? '#0a0a0b' : '#f0ede6';
+    const hex2rgb = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const [ar,ag,ab] = hex2rgb(accent);
+
+    const GRID_STEP = 80;
+    const N = 55;
+    const particles = Array.from({length:N}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      vx:(Math.random()-0.5)*0.16, vy:(Math.random()-0.5)*0.16,
+      r: Math.random()*1.4+0.3, depth:Math.random()*0.7+0.3,
+      opacity:Math.random()*0.35+0.08,
+    }));
+    const GLYPHS = ['项','证','历','能','我','联','年','力','识','才','创','数'];
+    const glyphs = Array.from({length:8}, (_,i) => ({
+      char: GLYPHS[i % GLYPHS.length],
+      x: 0.14 + (i%4)*0.22, y: 0.18 + Math.floor(i/4)*0.52,
+      depth: 0.18+Math.random()*0.3, opacity:isDark?0.038:0.048,
+      size: 30+Math.random()*42,
+    }));
+
+    // Distortion field — a grid of small displacement vectors
+    const DIST_COLS = 32, DIST_ROWS = 20;
+    const distField = Array.from({length:DIST_ROWS}, () =>
+      Array.from({length:DIST_COLS}, () => ({ dx:0, dy:0, vx:0, vy:0 }))
+    );
+
+    const onMove = (e) => {
+      const nx = e.clientX/W, ny = e.clientY/H;
+      vel.current.x = (nx - target.current.x) * 18;
+      vel.current.y = (ny - target.current.y) * 18;
+      target.current.x = nx; target.current.y = ny;
+    };
+    const onResize = () => {
+      W = canvas.width = offscreen.width = window.innerWidth;
+      H = canvas.height = offscreen.height = window.innerHeight;
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('resize', onResize);
+
+    let frame = 0;
+    const draw = () => {
+      frame++;
+      // Smooth mouse pos
+      mouse.current.x += (target.current.x - mouse.current.x) * 0.045;
+      mouse.current.y += (target.current.y - mouse.current.y) * 0.045;
+      vel.current.x *= 0.88;
+      vel.current.y *= 0.88;
+      const mx = mouse.current.x, my = mouse.current.y;
+      const ox = (mx-0.5)*78, oy = (my-0.5)*48;
+      const speed = Math.sqrt(vel.current.x**2 + vel.current.y**2);
+
+      // ── UPDATE DISTORTION FIELD ──────────────────────────────────────────
+      // Each cell gets a spring impulse toward the mouse's current influence
+      const cellW = W/DIST_COLS, cellH = H/DIST_ROWS;
+      for (let row=0; row<DIST_ROWS; row++) {
+        for (let col=0; col<DIST_COLS; col++) {
+          const cx = (col+0.5)/DIST_COLS, cy = (row+0.5)/DIST_ROWS;
+          const dx = mx - cx, dy = my - cy;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          // Ripple: gaussian falloff around cursor, scaled by velocity
+          const influence = Math.exp(-dist*dist*8) * speed * 0.55;
+          const cell = distField[row][col];
+          cell.vx += dx * influence * 0.7;
+          cell.vy += dy * influence * 0.7;
+          // Spring back + dampen
+          cell.vx -= cell.dx * 0.18;
+          cell.vy -= cell.dy * 0.18;
+          cell.vx *= 0.82;
+          cell.vy *= 0.82;
+          cell.dx += cell.vx;
+          cell.dy += cell.vy;
+        }
+      }
+
+      // ── DRAW SCENE TO OFF-SCREEN BUFFER ──────────────────────────────────
+      octx.clearRect(0,0,W,H);
+      octx.fillStyle = bg;
+      octx.fillRect(0,0,W,H);
+
+      // Grid
+      const gox = ox*0.15, goy = oy*0.15;
+      const lineAlpha = isDark ? 0.042 : 0.058;
+      octx.strokeStyle = `rgba(${isDark?'255,255,255':'0,0,0'},${lineAlpha})`;
+      octx.lineWidth = 0.5;
+      const sX = ((-gox%GRID_STEP)+GRID_STEP)%GRID_STEP - GRID_STEP;
+      const sY = ((-goy%GRID_STEP)+GRID_STEP)%GRID_STEP - GRID_STEP;
+      octx.beginPath();
+      for (let x=sX; x<W+GRID_STEP; x+=GRID_STEP) { octx.moveTo(x,0); octx.lineTo(x,H); }
+      for (let y=sY; y<H+GRID_STEP; y+=GRID_STEP) { octx.moveTo(0,y); octx.lineTo(W,y); }
+      octx.stroke();
+
+      // Crosshair markers
+      octx.strokeStyle = `rgba(${ar},${ag},${ab},${isDark?0.08:0.06})`;
+      octx.lineWidth = 0.5;
+      for (let x=sX+GRID_STEP; x<W; x+=GRID_STEP*4) {
+        for (let y=sY+GRID_STEP; y<H; y+=GRID_STEP*4) {
+          octx.beginPath();
+          octx.moveTo(x-5,y); octx.lineTo(x+5,y);
+          octx.moveTo(x,y-5); octx.lineTo(x,y+5);
+          octx.stroke();
+        }
+      }
+
+      // Glow blobs
+      [[W*0.65+ox*0.25, H*0.35+oy*0.25, W*0.38, isDark?0.05:0.04],
+       [W*0.2+ox*0.1,   H*0.7+oy*0.1,  W*0.28, isDark?0.03:0.025]].forEach(([bx,by,br,ba]) => {
+        const g = octx.createRadialGradient(bx,by,0,bx,by,br);
+        g.addColorStop(0, `rgba(${ar},${ag},${ab},${ba})`);
+        g.addColorStop(1, 'transparent');
+        octx.fillStyle = g; octx.fillRect(0,0,W,H);
+      });
+
+      // Chinese glyphs
+      octx.textBaseline = 'middle';
+      glyphs.forEach(g => {
+        octx.font = `300 ${g.size}px 'Noto Sans SC',sans-serif`;
+        octx.fillStyle = isDark
+          ? `rgba(255,255,255,${g.opacity+Math.sin(frame*0.005+g.x*10)*0.004})`
+          : `rgba(0,0,0,${g.opacity+Math.sin(frame*0.005+g.x*10)*0.004})`;
+        octx.fillText(g.char, g.x*W+ox*g.depth, g.y*H+oy*g.depth);
+      });
+
+      // Particles
+      particles.forEach(p => {
+        p.x += p.vx + ox*p.depth*0.002; p.y += p.vy + oy*p.depth*0.002;
+        if (p.x<0) p.x=W; if (p.x>W) p.x=0;
+        if (p.y<0) p.y=H; if (p.y>H) p.y=0;
+        octx.beginPath(); octx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        octx.fillStyle = `rgba(${ar},${ag},${ab},${p.opacity})`; octx.fill();
+      });
+
+      // ── COMPOSITE TO MAIN CANVAS WITH DISTORTION ─────────────────────────
+      ctx.clearRect(0,0,W,H);
+
+      // Sample off-screen in tiles, applying per-cell displacement
+      // Tile size matches distortion grid cell
+      const tW = W/DIST_COLS, tH = H/DIST_ROWS;
+      // Max displacement capped — subtle, not nauseating
+      const MAX_D = 6;
+      for (let row=0; row<DIST_ROWS; row++) {
+        for (let col=0; col<DIST_COLS; col++) {
+          const cell = distField[row][col];
+          const ddx = Math.max(-MAX_D, Math.min(MAX_D, cell.dx));
+          const ddy = Math.max(-MAX_D, Math.min(MAX_D, cell.dy));
+          const sx = col*tW + ddx;
+          const sy = row*tH + ddy;
+          // Draw this tile from off-screen with displacement
+          ctx.drawImage(offscreen,
+            sx, sy, tW, tH,          // source (displaced)
+            col*tW, row*tH, tW, tH   // dest (normal grid pos)
+          );
+        }
+      }
+
+      // Cursor ripple ring (subtle, accent-colored)
+      if (speed > 0.3) {
+        const ringR = Math.min(80, speed * 14);
+        const ringAlpha = Math.min(0.22, speed * 0.04) * (isDark?1:0.7);
+        ctx.beginPath();
+        ctx.arc(mx*W, my*H, ringR, 0, Math.PI*2);
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${ringAlpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        // Inner dot
+        ctx.beginPath();
+        ctx.arc(mx*W, my*H, 2, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.5,ringAlpha*3)})`;
+        ctx.fill();
+      }
+
+      // Coordinate overlay
+      ctx.font = `400 9px 'JetBrains Mono',monospace`;
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.11)';
+      ctx.fillText(`${Math.round(mx*W)} × ${Math.round(my*H)} W`, 16, H-52);
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mode, accent]);
+
+  return <canvas ref={canvasRef} style={{ position:'fixed', inset:0, zIndex:0, display:'block' }} />;
+};
+
+// ─── SMALL HELPERS ────────────────────────────────────────────────────────
+const Divider = ({ label, style = {} }) => {
+  const { t } = useC();
+  return (
+    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.divider,
+      letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: 6, ...style }}>
+      ─────── {label && <span style={{ color: t.fgMut, fontSize: 7.5, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{label}</span>} ──────────────────────────────────────────────────
+    </div>);
+
+};
+
+const StatusBadge = ({ status }) => {
+  const { t, L } = useC();
+  const cfg = {
+    completed: { label: L.verified, color: t.green, bg: `${t.green}12`, dot: true },
+    'in-progress': { label: L.inProgress, color: t.accentAmber, bg: `${t.accentAmber}12`, dot: false },
+    planned: { label: L.planned, color: t.fgMut, bg: 'transparent', dot: false },
+    draft: { label: L.draft, color: t.accentViolet, bg: `${t.accentViolet}12`, dot: false }
+  };
+  const c = cfg[status] || cfg.planned;
+  return (
+    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em',
+      textTransform: 'uppercase', color: c.color, background: c.bg,
+      border: `1px solid ${c.color}30`, padding: '2px 6px', borderRadius: 2,
+      display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      {c.dot && <span style={{ width: 4, height: 4, borderRadius: '50%', background: c.color,
+        animation: 'pulseGreen 2s infinite' }} />}
+      {c.label}
+    </span>);
+
+};
+
+// ─── WINDOW ────────────────────────────────────────────────────────────────
+const WIN_DEFS = {
+  projects: { title: '/projects/', filetype: '[DIR]', w: 580, h: 440 },
+  certifications: { title: '/certifications/', filetype: '[DIR]', w: 560, h: 500 },
+  resume: { title: '/resume/', filetype: '[DIR]', w: 460, h: 380 },
+  skills: { title: '/skills/', filetype: '[DIR]', w: 560, h: 500 },
+  about: { title: '/about/README.md', filetype: '[TXT]', w: 520, h: 490 },
+  contact: { title: '/contact/index', filetype: '[WEB]', w: 440, h: 390 },
+  'project-detail': { title: '/projects/…', filetype: '[WEB]', w: 560, h: 460 }
+};
+
+const Win = ({ win, isActive, onFocus, onClose, isMobile, zIndex, children, tweaks }) => {
+  const { t } = useC();
+  const { id, title, filetype, x, y, w, h } = win;
+  const [pos, onDragDown] = useSpringDrag({ x, y });
+
+  // Vibe styles from tweaks
+  const vibe = tweaks?.vibe || 'grounded';
+  const density = tweaks?.density || 'balanced';
+  const signal = tweaks?.signal || 'smooth';
+
+  const densityPad = density==='compact' ? 10 : density==='airy' ? 22 : 16;
+  const bodyScale  = density==='compact' ? 0.93 : density==='airy' ? 1.06 : 1;
+  const transSpeed = signal==='flat' ? '0ms' : signal==='electric' ? '80ms' : '200ms';
+
+  const vibeBg = vibe==='glass'
+    ? 'rgba(17,17,20,0.72)'
+    : vibe==='ghost'
+    ? 'rgba(17,17,20,0.40)'
+    : t.winBody;
+  const vibeBackdrop = (vibe==='glass'||vibe==='ghost') ? 'blur(16px) saturate(140%)' : 'none';
+  const vibeBorder = vibe==='ghost'
+    ? `1px solid ${isActive ? t.winBorderActive : t.winBorder}44`
+    : `1px solid ${isActive ? t.winBorderActive : t.winBorder}`;
+  const vibeShadow = vibe==='ghost'
+    ? (isActive ? t.winShadow.replace('0.95','0.4') : t.winShadowInactive.replace('0.7','0.25'))
+    : isActive ? t.winShadow : t.winShadowInactive;
+
+  const mStyle = isMobile ? {
+    position:'fixed', top:28, left:0, right:0, bottom:40,
+    width:'100%', height:'calc(100% - 68px)', borderRadius:0,
+    border:'none', borderTop:`1px solid ${t.winBorderActive}`,
+  } : {
+    position:'absolute', left:pos.x, top:pos.y, width:w,
+    border: vibeBorder, borderRadius:2,
+    boxShadow: vibeShadow,
+    backdropFilter: vibeBackdrop,
+    WebkitBackdropFilter: vibeBackdrop,
+    transition:`box-shadow ${transSpeed},border-color ${transSpeed}`,
+  };
+
+  return (
+    <div className="win-enter"
+      style={{ ...mStyle, overflow:'hidden', display:'flex', flexDirection:'column',
+        zIndex: isActive ? zIndex+90 : zIndex, userSelect:'none' }}
+      onMouseDown={() => onFocus(id)}>
+      <div onMouseDown={isMobile ? undefined : onDragDown}
+        style={{ height:30, background: isActive ? t.winTitlebar : t.surface2,
+          borderBottom:`1px solid ${t.winTitlebarBorder}`,
+          display:'flex', alignItems:'center', padding:'0 10px', gap:7,
+          cursor: isMobile?'default':'grab', flexShrink:0,
+          transition:`background ${transSpeed}` }}>
+        <div className="wctrl" style={{ display:'flex', gap:4, alignItems:'center' }}>
+          <button onClick={() => onClose(id)}
+            style={{ width:9,height:9,borderRadius:'50%',background:t.red,border:'none',cursor:'pointer',padding:0 }} />
+          <span style={{ width:9,height:9,borderRadius:'50%',background:t.amber,display:'inline-block' }} />
+          <span style={{ width:9,height:9,borderRadius:'50%',background:t.green,display:'inline-block' }} />
+        </div>
+        <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:9.5,
+          color: isActive ? t.fgSec : t.fgMut,
+          flex:1, letterSpacing:'0.05em', overflow:'hidden', textOverflow:'ellipsis',
+          whiteSpace:'nowrap', marginLeft:5, transition:`color ${transSpeed}` }}>{title}</span>
+        <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8, color:t.fgMut, letterSpacing:'0.08em' }}>{filetype}</span>
+      </div>
+      <div style={{ background: vibeBg, backdropFilter: vibeBackdrop, WebkitBackdropFilter: vibeBackdrop,
+        flex:1, minHeight:0, overflowY:'auto', overflowX:'hidden',
+        transition:`background ${transSpeed}`,
+        fontSize: `${bodyScale * 100}%`,
+      }}>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+// ─── WINDOW CONTENTS ──────────────────────────────────────────────────────
+const ProjectsList = ({ onOpenProject }) => {
+  const { t, L } = useC();
+  const [hov, setHov] = React.useState(null);
+  return (
+    <div style={{ padding: 16 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, marginBottom: 3, letterSpacing: '0.1em' }}>
+        [root@portfolio ~]$ ls /projects/
+      </div>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, marginBottom: 14 }}>
+        4 items · 2 completed · 1 planned · 1 draft
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+        {PROJECTS.map((p) =>
+        <div key={p.id}
+        onMouseEnter={() => setHov(p.id)} onMouseLeave={() => setHov(null)}
+        onClick={() => onOpenProject(p)}
+        style={{ border: `1px solid ${hov === p.id ? t.cardHoverBorder : t.cardBorder}`,
+          borderLeft: `3px solid ${p.accentColor}`, borderRadius: 2,
+          background: hov === p.id ? t.surface2 : t.cardBg, padding: '10px 11px',
+          cursor: 'pointer', transition: 'all 140ms cubic-bezier(0.16,1,0.3,1)',
+          boxShadow: hov === p.id ? `0 0 14px ${t.accentGlow}` : 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: 3 }}>
+              <span style={{ fontFamily: "'Syne',sans-serif", fontSize: 12.5, fontWeight: 600,
+              color: t.fg, letterSpacing: '-0.01em', lineHeight: 1.3 }}>
+                {p.major && <span style={{ color: p.accentColor, marginRight: 5, fontSize: 10 }}>★</span>}
+                {p.title}
+              </span>
+              <StatusBadge status={p.status} />
+            </div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, marginBottom: 5 }}>{p.type}</div>
+            <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11.5, color: t.fgSec, lineHeight: 1.55, marginBottom: 7 }}>{p.summary}</div>
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center' }}>
+              {p.tags.map((tag) =>
+            <span key={tag} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5,
+              color: t.fgMut, border: `1px solid ${t.border}`, borderRadius: 2, padding: '1px 5px' }}>{tag}</span>
+            )}
+              {hov === p.id && <span style={{ marginLeft: 'auto', fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent }}>→ open</span>}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>);
+
+};
+
+const ProjectDetail = ({ project }) => {
+  const { t, L } = useC();
+  const [tab, setTab] = React.useState('overview');
+  if (!project) return <div style={{ padding: 20, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: t.fgMut }}>[no project selected]</div>;
+  const tabs = [
+  { id: 'overview', label: L.overview },
+  { id: 'process', label: L.processTab },
+  { id: 'outcomes', label: L.outcomesTab }];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <div style={{ padding: '14px 16px 0', background: t.surface2, borderBottom: `1px solid ${t.border}`, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginBottom: 6 }}>
+          <span style={{ color: project.accentColor, fontSize: 18, lineHeight: 1 }}>{project.icon}</span>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.1em', marginBottom: 2 }}>
+              /projects/{project.slug}
+            </div>
+            <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 14, fontWeight: 600, color: t.fg, lineHeight: 1.25 }}>
+              {project.title}
+            </h2>
+          </div>
+          <StatusBadge status={project.status} />
+        </div>
+        <div style={{ display: 'flex', gap: 0 }}>
+          {tabs.map((tb) =>
+          <button key={tb.id} onClick={() => setTab(tb.id)}
+          style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, letterSpacing: '0.1em',
+            textTransform: 'uppercase', padding: '5px 11px',
+            background: 'transparent', border: 'none',
+            borderBottom: tb.id === tab ? `2px solid ${t.accent}` : '2px solid transparent',
+            color: tb.id === tab ? t.accent : t.fgMut, cursor: 'pointer', transition: 'all 140ms' }}>
+              {tb.label}
+            </button>
+          )}
+        </div>
+      </div>
+      <div style={{ flex: 1, overflow: 'auto', padding: 16 }}>
+        {tab === 'overview' &&
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {[[L.type, project.type, false], [L.problem, project.problem, true], [L.role, project.role, false]].map(([k, v, big]) =>
+          <div key={k}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 4 }}>{k}</div>
+                <div style={{ fontSize: big ? 12.5 : 12, color: big ? t.fg : t.fgSec, lineHeight: 1.65, fontFamily: "'DM Sans',sans-serif" }}>{v}</div>
+              </div>
+          )}
+            <Divider />
+            <div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6 }}>{L.tools}</div>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {project.tools.map((tool) =>
+              <span key={tool} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5,
+                color: t.accent, background: t.accentDim, border: `1px solid ${t.accent}30`,
+                borderRadius: 2, padding: '2px 7px' }}>{tool}</span>
+              )}
+              </div>
+            </div>
+            <div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 6 }}>{L.skills}</div>
+              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                {project.skills.map((sk) =>
+              <span key={sk} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5,
+                color: t.fgSec, border: `1px solid ${t.border}`, borderRadius: 2, padding: '2px 7px' }}>{sk}</span>
+              )}
+              </div>
+            </div>
+          </div>
+        }
+        {tab === 'process' &&
+        <div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>{L.process}</div>
+            {project.process.map((step, i) =>
+          <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 9 }}>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, minWidth: 18, flexShrink: 0 }}>{String(i + 1).padStart(2, '0')}</span>
+                <p style={{ fontSize: 12, color: t.fgSec, lineHeight: 1.65, fontFamily: "'DM Sans',sans-serif" }}>{step}</p>
+              </div>
+          )}
+          </div>
+        }
+        {tab === 'outcomes' &&
+        <div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>{L.outcomes}</div>
+            {project.outcomes.map((o, i) =>
+          <div key={i} style={{ display: 'flex', gap: 9, marginBottom: 8, padding: '9px 11px',
+            background: t.surface2, border: `1px solid ${t.border}`, borderRadius: 2 }}>
+                <span style={{ color: t.accent, fontSize: 11, flexShrink: 0 }}>→</span>
+                <p style={{ fontSize: 12, color: t.fg, lineHeight: 1.65, fontFamily: "'DM Sans',sans-serif" }}>{o}</p>
+              </div>
+          )}
+            {project.reflections && project.reflections.length > 0 && (
+              <div style={{ marginTop: 14 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>REFLECTIONS</div>
+                {project.reflections.map((r, i) =>
+                  <div key={i} style={{ display: 'flex', gap: 9, marginBottom: 7 }}>
+                    <span style={{ color: t.fgMut, fontSize: 11, flexShrink: 0, marginTop: 1 }}>·</span>
+                    <p style={{ fontSize: 12, color: t.fgSec, lineHeight: 1.65, fontFamily: "'DM Sans',sans-serif", fontStyle: 'italic' }}>{r}</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        }
+      </div>
+    </div>);
+
+};
+
+// ─── CERTIFICATIONS ───────────────────────────────────────────────────────
+const getCertMeta = (certs) => {
+  const issuers = ['All', ...Array.from(new Set(certs.map(c => c.issuer)))];
+  const topicSet = new Map();
+  certs.forEach(c => c.skills.forEach(sk => { if (!topicSet.has(sk)) topicSet.set(sk, sk); }));
+  return { issuers, topics: ['All', ...topicSet.values()] };
+};
+
+const CertContent = () => {
+  const { t, L } = useC();
+  const [filterDim, setFilterDim] = React.useState('status');
+  const [filterVal, setFilterVal] = React.useState('All');
+  const [expandedId, setExpandedId] = React.useState(null);
+
+  const { issuers, topics } = React.useMemo(() => getCertMeta(CERTIFICATIONS), []);
+  const statusOpts = ['All','completed','in-progress','planned'];
+  const dimOpts = filterDim==='status' ? statusOpts : filterDim==='issuer' ? issuers : topics;
+
+  const filtered = React.useMemo(() => {
+    if (filterVal==='All') return CERTIFICATIONS;
+    if (filterDim==='status') return CERTIFICATIONS.filter(c => c.status===filterVal);
+    if (filterDim==='issuer') return CERTIFICATIONS.filter(c => c.issuer===filterVal);
+    return CERTIFICATIONS.filter(c => c.skills.includes(filterVal));
+  }, [filterDim, filterVal]);
+
+  const counts = { all:CERTIFICATIONS.length,
+    completed: CERTIFICATIONS.filter(c=>c.status==='completed').length,
+    inProgress: CERTIFICATIONS.filter(c=>c.status==='in-progress').length,
+    planned: CERTIFICATIONS.filter(c=>c.status==='planned').length };
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      {/* Sticky header */}
+      <div style={{ padding:'11px 14px 0', background:t.surface2, borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
+        <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8.5, color:t.accent, marginBottom:6, letterSpacing:'0.1em' }}>
+          [root@portfolio ~]$ ls /certifications/
+        </div>
+        {/* Count pills */}
+        <div style={{ display:'flex', gap:5, marginBottom:9, flexWrap:'wrap' }}>
+          {[['All',counts.all,t.fgSec],['Verified',counts.completed,t.green],
+            ['In progress',counts.inProgress,t.accentAmber],['Planned',counts.planned,t.fgMut]].map(([lbl,n,col]) => (
+            <span key={lbl} style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+              color:col, background:`${col}12`, border:`1px solid ${col}28`,
+              borderRadius:2, padding:'1px 7px', letterSpacing:'0.1em' }}>{lbl} {n}</span>
+          ))}
+        </div>
+        {/* Dimension tabs */}
+        <div style={{ display:'flex', gap:3, marginBottom:7 }}>
+          {[['status','By Status'],['issuer','By Issuer'],['topic','By Topic']].map(([id,lbl]) => (
+            <button key={id} onClick={()=>{setFilterDim(id);setFilterVal('All');}}
+              style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, letterSpacing:'0.08em',
+                textTransform:'uppercase', padding:'3px 8px', borderRadius:2, cursor:'pointer',
+                background: filterDim===id ? t.accentDim : 'transparent',
+                border:`1px solid ${filterDim===id ? t.accent+'60' : t.border}`,
+                color: filterDim===id ? t.accent : t.fgMut, transition:'all 130ms' }}>{lbl}</button>
+          ))}
+        </div>
+        {/* Filter chips — horizontal scroll */}
+        <div style={{ display:'flex', gap:4, overflowX:'auto', paddingBottom:9, scrollbarWidth:'none' }}>
+          {dimOpts.map(opt => {
+            const lbl = filterDim==='status' && opt!=='All' ? opt.charAt(0).toUpperCase()+opt.slice(1) : opt;
+            const active = filterVal===opt;
+            return (
+              <button key={opt} onClick={()=>setFilterVal(opt)}
+                style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                  letterSpacing:'0.07em', whiteSpace:'nowrap', padding:'3px 8px',
+                  borderRadius:2, cursor:'pointer', flexShrink:0,
+                  background: active ? t.accent : t.surface3,
+                  border:`1px solid ${active ? t.accent : t.border}`,
+                  color: active ? t.accentText : t.fgMut, transition:'all 120ms' }}>{lbl}</button>
+            );
+          })}
+        </div>
+      </div>
+      {/* List */}
+      <div style={{ flex:1, overflowY:'auto', padding:11 }}>
+        {filtered.length===0 && (
+          <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:9, color:t.fgMut, textAlign:'center', padding:'24px 0' }}>no results</div>
+        )}
+        <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+          {filtered.map(cert => {
+            const isExp = expandedId===cert.id;
+            return (
+              <div key={cert.id} onClick={()=>setExpandedId(isExp?null:cert.id)}
+                style={{ border:`1px solid ${isExp ? t.accent+'40' : t.cardBorder}`,
+                  borderLeft:`3px solid ${cert.accentColor}`, borderRadius:2,
+                  background: isExp ? t.surface2 : t.cardBg, padding:'9px 11px', cursor:'pointer',
+                  opacity: cert.status==='planned' && !isExp ? 0.6 : 1,
+                  transition:'all 140ms cubic-bezier(0.16,1,0.3,1)' }}>
+                <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:8, marginBottom:3 }}>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontFamily:"'Syne',sans-serif", fontSize:12, fontWeight:600, color:t.fg, lineHeight:1.3, marginBottom:1 }}>
+                      {cert.featured && <span style={{ color:cert.accentColor, marginRight:4, fontSize:9 }}>★</span>}
+                      {cert.title}
+                    </div>
+                    <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut }}>
+                      {cert.issuer}{cert.issueDate && ` · ${cert.issueDate}`}
+                    </div>
+                  </div>
+                  <div style={{ display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
+                    <StatusBadge status={cert.status} />
+                    <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8, color:t.fgMut }}>{isExp?'▲':'▼'}</span>
+                  </div>
+                </div>
+                <div style={{ display:'flex', gap:4, flexWrap:'wrap', marginTop:5 }}>
+                  {cert.skills.map(sk => (
+                    <span key={sk} style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                      color:t.fgMut, border:`1px solid ${t.border}`, borderRadius:2, padding:'1px 5px' }}>{sk}</span>
+                  ))}
+                </div>
+                {isExp && (
+                  <div style={{ marginTop:9, paddingTop:9, borderTop:`1px solid ${t.border}` }}>
+                    <p style={{ fontFamily:"'DM Sans',sans-serif", fontSize:11.5, color:t.fgSec, lineHeight:1.6, marginBottom:8 }}>{cert.summary}</p>
+                    {cert.status==='completed' && cert.verificationUrl && (
+                      <a href={cert.verificationUrl} target="_blank" rel="noreferrer"
+                        onClick={e=>e.stopPropagation()}
+                        style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8.5, color:t.accent, textDecoration:'none' }}>
+                        → Verify credential
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ResumeContent = () => {
+  const { t, L, langKey } = useC();
+  return (
+    <div style={{ padding: 20 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, marginBottom: 10, letterSpacing: '0.1em' }}>
+        [root@portfolio ~]$ ls /resume/
+      </div>
+      <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 17, fontWeight: 600, color: t.fg, marginBottom: 3, letterSpacing: '-0.01em' }}>
+        Resume Assets
+      </h2>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, marginBottom: 16 }}>
+        Available in English and Chinese
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 20 }}>
+        {RESUME_ASSETS.map((r) =>
+        <a key={r.id} href={r.url} download style={{ textDecoration: 'none' }}>
+            <div style={{ border: `1px solid ${t.border}`, borderLeft: `3px solid ${r.accentColor}`,
+            borderRadius: 2, background: t.surface2, padding: '12px 14px',
+            display: 'flex', alignItems: 'center', gap: 12, transition: 'all 150ms' }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 15, fontWeight: 600,
+              color: r.accentColor, width: 34, height: 32, border: `1px solid ${r.accentColor}30`,
+              borderRadius: 2, background: `${r.accentColor}10`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {r.lang}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 600, color: t.fg, marginBottom: 2 }}>
+                  {langKey === 'zh' ? r.titleZh : r.title}
+                </div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut }}>
+                  {L.lastUpdated}: {r.updated}
+                </div>
+              </div>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent }}>↓ DL</span>
+            </div>
+          </a>
+        )}
+      </div>
+      <Divider label={L.noteLabel} style={{ marginBottom: 10 }} />
+      <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11.5, color: t.fgSec, lineHeight: 1.65 }}>
+        {L.replaceNote}
+      </p>
+    </div>);
+
+};
+
+// ─── SKILLS ────────────────────────────────────────────────────────────────
+// Enhanced skill data with proficiency levels and featured status
+const SKILL_DATA = {
+  marketing: {
+    id:'marketing', color:'#4d9ef5', icon:'▲', label:'Marketing & Research',
+    featured: ['Digital marketing','Content planning','Campaign reporting'],
+    skills: [
+      { name:'Digital marketing',        level:3, note:'Core focus area' },
+      { name:'Content planning',          level:3, note:'Cross-platform adaptation' },
+      { name:'Campaign reporting',        level:3, note:'Applied in dashboard projects' },
+      { name:'Competitor research',       level:2, note:'Structured frameworks' },
+      { name:'Market research',           level:2, note:'Early-stage analysis' },
+      { name:'SEO/SEM fundamentals',      level:1, note:'Coursework' },
+      { name:'Customer journey mapping',  level:1, note:'Coursework' },
+      { name:'A/B testing',               level:1, note:'Foundational awareness' },
+    ]
+  },
+  analytics: {
+    id:'analytics', color:'#4dd9c0', icon:'◈', label:'Analytics & Reporting',
+    featured: ['Google Analytics 4','Excel','Power BI'],
+    skills: [
+      { name:'Google Analytics 4',   level:4, note:'Certified — Skillshop' },
+      { name:'Excel',                level:3, note:'Formulas, charts, dashboards' },
+      { name:'Google Sheets',        level:3, note:'Scripts + formulas' },
+      { name:'Power BI',             level:3, note:'Dashboard + visual reporting' },
+      { name:'Dashboard design',     level:3, note:'Layout for non-technical users' },
+      { name:'Data visualisation',   level:2, note:'Charts + summary views' },
+      { name:'Performance metrics',  level:2, note:'CTR, CVR, reach, engagement' },
+    ]
+  },
+  content: {
+    id:'content', color:'#9d7ef5', icon:'◉', label:'Content & Creative',
+    featured: ['Short-form content planning','Canva'],
+    skills: [
+      { name:'Short-form content planning', level:3, note:'TikTok, Reels, Shorts' },
+      { name:'Canva',                        level:3, note:'Assets & presentations' },
+      { name:'ChatGPT',                      level:3, note:'Ideation & drafting support' },
+      { name:'Basic Photoshop/Lightroom',    level:1, note:'Foundational edits' },
+    ]
+  },
+  platforms: {
+    id:'platforms', color:'#d94d8a', icon:'⊞', label:'Platforms',
+    featured: ['TikTok','LinkedIn','Xiaohongshu'],
+    skills: [
+      { name:'TikTok',       level:3, note:'Content + ecosystem awareness' },
+      { name:'LinkedIn',     level:3, note:'Professional content positioning' },
+      { name:'Xiaohongshu',  level:2, note:'Cross-border CN market' },
+      { name:'Instagram',    level:2, note:'Visual + short-form' },
+      { name:'YouTube',      level:2, note:'Shorts + long-form' },
+      { name:'Facebook',     level:2, note:'Feed + community' },
+      { name:'Douyin',       level:2, note:'CN short-form' },
+      { name:'Bilibili',     level:1, note:'Video + community CN' },
+      { name:'WeChat',       level:1, note:'Messaging ecosystem' },
+      { name:'Google Ads',   level:1, note:'Foundational awareness' },
+      { name:'Meta Ads',     level:1, note:'Foundational awareness' },
+    ]
+  },
+  languages: {
+    id:'languages', color:'#7ef57e', icon:'文', label:'Languages',
+    featured: ['English','Mandarin Chinese'],
+    skills: [
+      { name:'English',           level:4, note:'Primary working language' },
+      { name:'Malay',             level:4, note:'Regional communication' },
+      { name:'Mandarin Chinese',  level:3, note:'Cross-border market awareness' },
+      { name:'Tamil',             level:3, note:'Community language' },
+    ]
+  },
+  technical: {
+    id:'technical', color:'#f5c842', icon:'⊡', label:'Technical / Data',
+    featured: ['Spreadsheet formula logic','BI dashboard layout'],
+    skills: [
+      { name:'Spreadsheet formula logic',  level:3, note:'Cleaning, transforming, calc' },
+      { name:'BI dashboard layout',         level:3, note:'Readability-first structure' },
+      { name:'Reach, engagement, CTR, CVR', level:2, note:'Metric literacy' },
+      { name:'Basic scripting awareness',   level:1, note:'Google Sheets scripts' },
+    ]
+  },
+};
+
+// Level bar: 1–4 where 4 = Certified/Expert
+const LevelBar = ({ level, color }) => {
+  const MAX = 4;
+  const labels = ['','Foundational','Developing','Practical','Certified'];
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+      <div style={{ display:'flex', gap:2 }}>
+        {Array.from({length:MAX},(_,i) => (
+          <div key={i} style={{ width:14, height:3, borderRadius:1,
+            background: i < level ? color : `${color}20`,
+            transition:'background 200ms' }} />
+        ))}
+      </div>
+      <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7,
+        color:`${color}90`, letterSpacing:'0.06em', textTransform:'uppercase' }}>
+        {labels[level]}
+      </span>
+    </div>
+  );
+};
+
+const SkillsContent = () => {
+  const { t } = useC();
+  const [activeGrp, setActiveGrp] = React.useState('analytics');
+  const [view, setView] = React.useState('cards'); // 'cards'|'matrix'
+  const grp = SKILL_DATA[activeGrp];
+
+  // Matrix view: all groups side by side, top featured skills only
+  const MatrixView = () => (
+    <div style={{ padding:'10px 12px' }}>
+      <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut,
+        letterSpacing:'0.12em', textTransform:'uppercase', marginBottom:10 }}>
+        FEATURED SKILLS — ALL CATEGORIES
+      </div>
+      {Object.values(SKILL_DATA).map(g => (
+        <div key={g.id} style={{ marginBottom:12 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:6 }}>
+            <span style={{ color:g.color, fontFamily:"'JetBrains Mono',monospace", fontSize:11 }}>{g.icon}</span>
+            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8, color:g.color,
+              letterSpacing:'0.1em', textTransform:'uppercase' }}>{g.label}</span>
+            <div style={{ flex:1, height:1, background:g.color, opacity:0.15, marginLeft:4 }} />
+          </div>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'5px 12px' }}>
+            {g.skills.filter(sk=>g.featured.includes(sk.name)).map(sk => (
+              <div key={sk.name} style={{ display:'flex', flexDirection:'column', gap:3,
+                padding:'6px 8px', background:t.surface2, border:`1px solid ${g.color}18`,
+                borderRadius:2 }}>
+                <span style={{ fontFamily:"'DM Sans',sans-serif", fontSize:11, color:t.fg,
+                  fontWeight:500, letterSpacing:'-0.01em' }}>{sk.name}</span>
+                <LevelBar level={sk.level} color={g.color} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  // Cards view: single category detail
+  const CardsView = () => (
+    <div style={{ padding:'10px 12px' }}>
+      {/* Category hero header */}
+      <div style={{ padding:'12px 14px', background:`${grp.color}0a`,
+        border:`1px solid ${grp.color}25`, borderRadius:2, marginBottom:12 }}>
+        <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6 }}>
+          <span style={{ color:grp.color, fontSize:20, lineHeight:1 }}>{grp.icon}</span>
+          <div>
+            <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:9,
+              color:grp.color, letterSpacing:'0.1em', textTransform:'uppercase' }}>{grp.label}</div>
+            <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut, marginTop:1 }}>
+              {grp.skills.length} skills · {grp.featured.length} featured
+            </div>
+          </div>
+        </div>
+        {/* Featured chips */}
+        <div style={{ display:'flex', gap:5, flexWrap:'wrap' }}>
+          {grp.featured.map(name => (
+            <span key={name} style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8,
+              color:grp.color, background:`${grp.color}18`, border:`1px solid ${grp.color}35`,
+              borderRadius:2, padding:'2px 8px', letterSpacing:'0.06em' }}>★ {name}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Skill rows */}
+      <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+        {grp.skills.map((sk, i) => {
+          const isFeatured = grp.featured.includes(sk.name);
+          return (
+            <div key={sk.name} style={{ display:'flex', alignItems:'center', gap:10,
+              padding:'8px 10px', borderRadius:2,
+              background: isFeatured ? `${grp.color}0a` : t.surface2,
+              border:`1px solid ${isFeatured ? grp.color+'28' : t.border}` }}>
+              {/* Rank number */}
+              <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8, color:t.fgMut,
+                minWidth:16, textAlign:'right', flexShrink:0 }}>{String(i+1).padStart(2,'0')}</span>
+              {/* Name + note */}
+              <div style={{ flex:1, minWidth:0 }}>
+                <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12,
+                  color: isFeatured ? t.fg : t.fgSec, fontWeight: isFeatured ? 500 : 400,
+                  whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+                  {sk.name}
+                </div>
+                <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                  color:t.fgMut, marginTop:1 }}>{sk.note}</div>
+              </div>
+              {/* Level bar */}
+              <div style={{ flexShrink:0 }}>
+                <LevelBar level={sk.level} color={grp.color} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', height:'100%' }}>
+      {/* Header */}
+      <div style={{ padding:'11px 13px 0', background:t.surface2, borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
+        <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8.5, color:t.accent, marginBottom:6, letterSpacing:'0.1em' }}>
+          [root@portfolio ~]$ ls /skills/
+        </div>
+        {/* View toggle */}
+        <div style={{ display:'flex', gap:3, marginBottom:8, alignItems:'center' }}>
+          <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut,
+            letterSpacing:'0.1em', marginRight:4 }}>VIEW:</span>
+          {[['cards','Detail'],['matrix','Overview']].map(([id,lbl]) => (
+            <button key={id} onClick={()=>setView(id)}
+              style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, letterSpacing:'0.08em',
+                textTransform:'uppercase', padding:'3px 8px', borderRadius:2, cursor:'pointer',
+                background: view===id ? t.accentDim : 'transparent',
+                border:`1px solid ${view===id ? t.accent+'60' : t.border}`,
+                color: view===id ? t.accent : t.fgMut, transition:'all 130ms' }}>{lbl}</button>
+          ))}
+          <div style={{ flex:1 }} />
+          <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut }}>
+            6 categories · 35+ skills
+          </span>
+        </div>
+        {/* Category tabs — only show in cards view */}
+        {view==='cards' && (
+          <div style={{ display:'flex', gap:0, overflowX:'auto', scrollbarWidth:'none' }}>
+            {Object.values(SKILL_DATA).map(g => (
+              <button key={g.id} onClick={()=>setActiveGrp(g.id)}
+                style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8,
+                  letterSpacing:'0.06em', padding:'6px 10px', flexShrink:0,
+                  background:'transparent', border:'none',
+                  borderBottom: activeGrp===g.id ? `2px solid ${g.color}` : '2px solid transparent',
+                  color: activeGrp===g.id ? g.color : t.fgMut, cursor:'pointer',
+                  transition:'all 140ms', whiteSpace:'nowrap' }}>
+                <span style={{ marginRight:4 }}>{g.icon}</span>
+                {g.label.split(' ')[0]}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {/* Content */}
+      <div style={{ flex:1, overflowY:'auto' }}>
+        {view==='cards' ? <CardsView /> : <MatrixView />}
+      </div>
+    </div>
+  );
+};
+
+const AboutContent = () => {
+  const { t, L } = useC();
+  return (
+    <div style={{ padding: 18 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, marginBottom: 10, letterSpacing: '0.1em' }}>
+        cat /about/README.md
+      </div>
+      <h1 style={{ fontFamily: "'Syne',sans-serif", fontSize: 22, fontWeight: 600,
+        letterSpacing: '-0.02em', color: t.fg, lineHeight: 1.15, marginBottom: 4 }}>
+        {PROFILE.fullName}
+      </h1>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9.5, color: t.accent, letterSpacing: '0.08em', marginBottom: 3 }}>
+        {L.headline}
+      </div>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fgSec, letterSpacing: '0.05em', marginBottom: 14 }}>
+        {L.subheadline}
+      </div>
+      <Divider style={{ marginBottom: 14 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 14 }}>
+        {[['LOCATION', L.location], ['AVAILABILITY', L.availability]].map(([k, v]) =>
+        <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut,
+            letterSpacing: '0.12em', textTransform: 'uppercase', width: 76, flexShrink: 0, paddingTop: 1 }}>{k}</span>
+            <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: t.fgSec, lineHeight: 1.4 }}>{v}</span>
+          </div>
+        )}
+      </div>
+      <Divider style={{ marginBottom: 14 }} />
+      <p style={{ fontSize: 12.5, color: t.fgSec, lineHeight: 1.75, marginBottom: 16, fontFamily: "'DM Sans',sans-serif" }}>
+        I am building a portfolio around structured marketing work that blends content planning, analytics, reporting, and cross-border platform awareness. My main interests include social media operations, campaign reporting, dashboard building, competitor research, and turning raw marketing data into simple reporting outputs that non-technical stakeholders can understand.
+      </p>
+      <div style={{ marginBottom: 14 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut,
+          letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 7 }}>
+          {L.languages} <span style={{ fontFamily: "'Noto Sans SC',sans-serif", marginLeft: 4 }}>语言</span>
+        </div>
+        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+          {PROFILE.languages.map((lang) =>
+          <span key={lang} style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11.5,
+            color: t.fg, border: `1px solid ${t.border}`, borderRadius: 2,
+            padding: '3px 9px', background: t.surface2 }}>{lang}</span>
+          )}
+        </div>
+      </div>
+      <Divider style={{ marginBottom: 14 }} />
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>{L.education}</div>
+      {EDUCATION.map((edu) =>
+        <div key={edu.id} style={{ marginBottom: 14, padding: '11px 12px',
+          border: `1px solid ${t.border}`, borderLeft: `3px solid ${edu.accentColor}`, borderRadius: 2, background: t.surface2 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4, alignItems: 'flex-start' }}>
+            <div>
+              <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 12.5, fontWeight: 600, color: t.fg, marginBottom: 1 }}>{edu.institution}</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: edu.accentColor }}>{edu.qualification} in {edu.field}</div>
+            </div>
+            <div style={{ textAlign: 'right', flexShrink: 0 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut }}>{edu.startYear} – {edu.endYear}</div>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7, letterSpacing: '0.12em',
+                color: t.green, background: `${t.green}12`, border: `1px solid ${t.green}30`,
+                borderRadius: 2, padding: '1px 5px', textTransform: 'uppercase' }}>CURRENT</span>
+            </div>
+          </div>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut,
+            letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 7, marginTop: 8 }}>COURSEWORK</div>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+            {edu.coursework.map((c) =>
+              <span key={c} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5,
+                color: t.fgMut, border: `1px solid ${t.border}`, borderRadius: 2, padding: '1px 6px' }}>{c}</span>
+            )}
+          </div>
+        </div>
+      )}
+      <Divider style={{ marginBottom: 14 }} />
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 10 }}>{L.experience}</div>
+      {[
+      { company: 'GCH Retail Sdn Bhd', role: 'POS & Customer Service Associate', period: 'Dec 2021 – Jun 2022', loc: 'Malaysia', bullets: ['Front-line customer service, checkout operations, product queries.', 'Stock monitoring and front-of-house displays during promotions.'] },
+      { company: 'Singapore Armed Forces', role: 'National Service', period: 'Jul 2022 – Jun 2024', loc: 'Singapore', bullets: ['Completed 2 years NS — discipline, responsibility, operational reliability.', 'Supported unit-level responsibilities in a high-accountability environment.'] }].
+      map((exp) =>
+      <div key={exp.company} style={{ marginBottom: 10, padding: '10px 11px',
+        border: `1px solid ${t.border}`, borderRadius: 2, background: t.surface2 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+            <div>
+              <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 12.5, fontWeight: 600, color: t.fg }}>{exp.company}</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent }}>{exp.role}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut }}>{exp.period}</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut }}>{exp.loc}</div>
+            </div>
+          </div>
+          {exp.bullets.map((b, i) =>
+        <div key={i} style={{ display: 'flex', gap: 7, marginTop: 4 }}>
+              <span style={{ color: t.fgMut, flexShrink: 0 }}>·</span>
+              <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11.5, color: t.fgSec, lineHeight: 1.5 }}>{b}</span>
+            </div>
+        )}
+        </div>
+      )}
+    </div>);
+
+};
+
+const ContactContent = () => {
+  const { t, L } = useC();
+  return (
+    <div style={{ padding: 20 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, marginBottom: 10 }}>
+        cat /contact/index
+      </div>
+      <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 19, fontWeight: 600, color: t.fg, marginBottom: 4, letterSpacing: '-0.01em' }}>
+        {L.getInTouch}
+      </h2>
+      <p style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: t.fgSec, lineHeight: 1.65, marginBottom: 16 }}>
+        {L.contactNote}
+      </p>
+      <Divider style={{ marginBottom: 14 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+        {[
+        { label: 'Email', val: PROFILE.email, href: `mailto:${PROFILE.email}`, icon: '@' },
+        { label: 'LinkedIn', val: 'linkedin.com/in/…', href: PROFILE.linkedin, icon: 'in' },
+        { label: 'Location', val: L.location, href: null, icon: '◎' }].
+        map((item) =>
+        <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 11,
+          padding: '11px 13px', background: t.surface2, border: `1px solid ${t.border}`, borderRadius: 2 }}>
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: t.accent, width: 24, textAlign: 'center', flexShrink: 0 }}>{item.icon}</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 2 }}>{item.label}</div>
+              {item.href ?
+            <a href={item.href} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, color: t.accent, textDecoration: 'none' }}>{item.val}</a> :
+
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, color: t.fgSec }}>{item.val}</span>
+            }
+            </div>
+          </div>
+        )}
+      </div>
+      <div style={{ marginTop: 20, fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, lineHeight: 2 }}>
+        STATUS: <span style={{ color: t.green }}>ONLINE</span> · OPEN TO WORK<br />
+        <span style={{ fontFamily: "'Noto Sans SC',sans-serif", fontSize: 10 }}>欢迎联系 · 开放实习机会</span>
+      </div>
+    </div>);
+
+};
+
+// ─── SETTINGS PANEL ───────────────────────────────────────────────────────
+const SettingsPanel = ({ mode, accentKey, langKey, setMode, setAccentKey, setLangKey, onClose }) => {
+  const { t, L } = useC();
+  const save = (k, v) => {try {localStorage.setItem(k, v);} catch {}};
+
+  return (
+    <div className="settings-open" style={{
+      position: 'fixed', bottom: 50, right: 16, width: 260, zIndex: 2000,
+      background: t.surface2, border: `1px solid ${t.borderMid}`,
+      borderRadius: 4,
+      boxShadow: `0 16px 48px rgba(0,0,0,0.7), 0 0 0 1px ${t.borderMid}, 0 0 32px ${t.accentGlow}`,
+      overflow: 'hidden'
+    }}>
+      {/* Header */}
+      <div style={{ padding: '10px 14px', borderBottom: `1px solid ${t.border}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        background: t.winTitlebar }}>
+        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9.5, color: t.fg, letterSpacing: '0.1em' }}>
+          ⚙ {L.settings}
+        </span>
+        <button onClick={onClose} style={{ background: 'none', border: 'none', color: t.fgMut, cursor: 'pointer', fontSize: 14, padding: 0, lineHeight: 1 }}>✕</button>
+      </div>
+
+      <div style={{ padding: '14px 14px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* Theme */}
+        <div>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>{L.theme}</div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {['dark', 'light'].map((m) =>
+            <button key={m} onClick={() => {setMode(m);save(THEME_KEY, m);}}
+            style={{ flex: 1, padding: '6px 0', fontFamily: "'JetBrains Mono',monospace", fontSize: 9,
+              letterSpacing: '0.08em', textTransform: 'uppercase',
+              background: mode === m ? t.accentDim : t.surface3,
+              border: `1px solid ${mode === m ? t.accent : t.border}`,
+              color: mode === m ? t.accent : t.fgSec, borderRadius: 2, cursor: 'pointer',
+              transition: 'all 150ms' }}>
+                {m === 'dark' ? L.dark : L.light}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Accent color */}
+        <div>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>{L.accentColor}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 5 }}>
+            {Object.entries(ACCENTS).map(([key, ac]) => {
+              const col = mode === 'dark' ? ac.dark : ac.light;
+              const isActive = accentKey === key;
+              return (
+                <button key={key} onClick={() => {setAccentKey(key);save(ACCENT_KEY, key);}}
+                style={{ padding: '7px 4px', background: isActive ? `${col}18` : t.surface3,
+                  border: `1px solid ${isActive ? col : t.border}`,
+                  borderRadius: 2, cursor: 'pointer', display: 'flex', flexDirection: 'column',
+                  alignItems: 'center', gap: 5, transition: 'all 150ms' }}>
+                  <span style={{ width: 16, height: 16, borderRadius: '50%', background: col, display: 'block',
+                    boxShadow: isActive ? `0 0 8px ${col}` : 'none' }} />
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5,
+                    color: isActive ? col : t.fgMut, letterSpacing: '0.06em' }}>{ac.name}</span>
+                </button>);
+
+            })}
+          </div>
+        </div>
+
+        {/* Language */}
+        <div>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 8 }}>{L.language}</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            {Object.entries(LANG).map(([key, ld]) =>
+            <button key={key} onClick={() => {setLangKey(key);save(LANG_KEY, key);}}
+            style={{ padding: '6px 10px', fontFamily: "'JetBrains Mono',monospace", fontSize: 9,
+              letterSpacing: '0.06em', background: langKey === key ? t.accentDim : t.surface3,
+              border: `1px solid ${langKey === key ? t.accent : t.border}`,
+              color: langKey === key ? t.accent : t.fgSec, borderRadius: 2, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 8, transition: 'all 150ms' }}>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9,
+                color: langKey === key ? t.accent : t.fgMut, minWidth: 20 }}>{ld.code}</span>
+                <span style={{ fontFamily: key === 'zh' ? "'Noto Sans SC',sans-serif" : "inherit" }}>{ld.name}</span>
+                {langKey === key && <span style={{ marginLeft: 'auto', color: t.accent }}>✓</span>}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>);
+
+};
+
+// ─── DESKTOP FOLDER ICON ──────────────────────────────────────────────────
+const FolderIcon = ({ folder, label, count, onClick }) => {
+  const { t } = useC();
+  const [hov, setHov] = React.useState(false);
+  return (
+    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+    onClick={() => onClick(folder.id)}
+    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+      padding: '8px 6px', borderRadius: 3, cursor: 'pointer', width: 74,
+      background: hov ? t.accentDim : 'transparent',
+      border: `1px solid ${hov ? t.cardHoverBorder : 'transparent'}`,
+      transition: 'all 140ms cubic-bezier(0.16,1,0.3,1)' }}>
+      <div style={{ width: 44, height: 40, borderRadius: 2, background: t.surface2,
+        border: `1px solid ${hov ? `${folder.accentColor}50` : t.border}`,
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+        boxShadow: hov ? `0 0 10px ${folder.accentColor}30` : 'none',
+        transition: 'all 140ms', gap: 1 }}>
+        <span style={{ color: folder.accentColor, fontSize: 15, lineHeight: 1 }}>{folder.icon}</span>
+        <span style={{ fontFamily: "'Noto Sans SC',sans-serif", fontSize: 8.5, color: `${folder.accentColor}90`, lineHeight: 1 }}>{folder.glyph}</span>
+      </div>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: hov ? t.fg : t.fgSec,
+        letterSpacing: '0.03em', textAlign: 'center', lineHeight: 1.3, transition: 'color 140ms',
+        maxWidth: 72, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        {label}
+      </span>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 6.5, color: t.fgMut }}>{count}</span>
+    </div>);
+
+};
+
+// ─── SYSBAR ───────────────────────────────────────────────────────────────
+const Sysbar = ({ time, mode, L }) => {
+  const { t } = useC();
+  return (
+    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 24, zIndex: 999,
+      background: t.sysbarBg, backdropFilter: 'blur(10px)',
+      borderBottom: `1px solid ${t.sysbarBorder}`,
+      display: 'flex', alignItems: 'center', padding: '0 14px', gap: 16,
+      transition: 'background 400ms,border-color 400ms' }}>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, letterSpacing: '0.1em' }}>
+        [root@portfolio ~]$
+      </span>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fgMut, letterSpacing: '0.06em' }}>
+        Portfolio OS v2.0
+      </span>
+      <div style={{ flex: 1 }} />
+      <span style={{ fontFamily: "'Noto Sans SC',sans-serif", fontSize: 8.5, color: t.fgMut }}>新加坡</span>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fgMut }}>
+        SGP · {mode === 'dark' ? 'DARK' : 'LIGHT'}
+      </span>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fgMut }}>
+        {L.status}: <span style={{ color: t.green }}>{L.online}</span>
+      </span>
+      <div style={{ width: 5, height: 5, borderRadius: '50%', background: t.green,
+        boxShadow: `0 0 5px ${t.greenGlow}`, animation: 'pulseGreen 2.5s infinite' }} />
+    </div>);
+
+};
+
+// ─── TASKBAR ──────────────────────────────────────────────────────────────
+const Taskbar = ({ windows, activeId, onFocus, onOpen, time, onOpenSettings, openIds, L }) => {
+  const { t } = useC();
+  const navItems = [
+  { id: 'about', label: L.folders.about },
+  { id: 'projects', label: L.folders.projects },
+  { id: 'certifications', label: L.folders.certifications },
+  { id: 'skills', label: L.folders.skills },
+  { id: 'resume', label: L.folders.resume },
+  { id: 'contact', label: L.folders.contact }];
+
+  return (
+    <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, height: 40, zIndex: 1000,
+      background: t.taskbarBg, backdropFilter: 'blur(12px)',
+      borderTop: `1px solid ${t.taskbarBorder}`,
+      display: 'flex', alignItems: 'center', padding: '0 12px', gap: 3,
+      userSelect: 'none', transition: 'background 400ms,border-color 400ms' }}>
+      <div style={{ width: 6, height: 6, borderRadius: '50%', background: t.green,
+        boxShadow: `0 0 6px ${t.greenGlow}`, marginRight: 7, flexShrink: 0,
+        animation: 'pulseGreen 3s ease-in-out infinite' }} />
+      {navItems.map((item) => {
+        const isOpen = openIds.has(item.id);
+        return (
+          <button key={item.id} onClick={() => onOpen(item.id)}
+          style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5,
+            letterSpacing: '0.08em', textTransform: 'uppercase',
+            color: isOpen ? t.accent : t.fgMut,
+            background: isOpen ? t.accentDim : 'transparent',
+            border: isOpen ? `1px solid ${t.accent}40` : '1px solid transparent',
+            borderRadius: 2, padding: '3px 7px', cursor: 'pointer',
+            transition: 'all 140ms cubic-bezier(0.16,1,0.3,1)',
+            whiteSpace: 'nowrap' }}>
+            {isOpen ? `[ ${item.label} ]` : item.label}
+          </button>);
+
+      })}
+      {windows.filter((w) => w.minimized).map((w) =>
+      <button key={`min-${w.id}`} onClick={() => onFocus(w.id)}
+      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgSec,
+        background: t.surface2, border: `1px solid ${t.border}`,
+        borderRadius: 2, padding: '2px 6px', cursor: 'pointer' }}>
+          {w.id.slice(0, 8)}…
+        </button>
+      )}
+      <div style={{ flex: 1 }} />
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut, marginRight: 8, letterSpacing: '0.06em' }}>{window.innerWidth}×{window.innerHeight}</span>
+      {/* Settings button */}
+      <button onClick={onOpenSettings}
+      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.08em',
+        color: t.fgSec, background: t.surface2, border: `1px solid ${t.border}`,
+        borderRadius: 2, padding: '3px 9px', cursor: 'pointer', marginRight: 6,
+        transition: 'all 140ms', display: 'flex', alignItems: 'center', gap: 5 }}>
+        ⚙ {L.settings}
+      </button>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: t.fgMut, minWidth: 62, textAlign: 'right' }}>{time}</span>
+    </div>);
+
+};
+
+// ─── QUICK ACTIONS ────────────────────────────────────────────────────────
+const QuickActions = ({ onOpen, L }) => {
+  const { t } = useC();
+  const actions = [
+  { id: 'projects', label: L.viewProjects, icon: '▤', color: t.accentBlue },
+  { id: 'resume', label: L.downloadResume, icon: '↓', color: t.accent },
+  { id: 'certifications', label: L.certifications, icon: '◈', color: t.accentAmber },
+  { id: 'contact', label: L.contact, icon: '◎', color: t.accentMagenta }];
+
+  return (
+    <div style={{ position: 'absolute', bottom: 10, right: 14, display: 'flex', flexDirection: 'column', gap: 5, zIndex: 500 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7, color: t.fgMut,
+        letterSpacing: '0.14em', textTransform: 'uppercase', textAlign: 'right', marginBottom: 2 }}>
+        {L.quickAccess}
+      </div>
+      {actions.map((a) => {
+        const [hov, setHov] = React.useState(false);
+        return (
+          <button key={a.id} onClick={() => onOpen(a.id)}
+          onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+          style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5,
+            letterSpacing: '0.08em', textTransform: 'uppercase',
+            color: hov ? t.fg : t.fgSec,
+            background: hov ? t.surface3 : t.surface2,
+            border: `1px solid ${hov ? `${a.color}60` : t.border}`,
+            borderRadius: 2, padding: '5px 9px', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end',
+            boxShadow: hov ? `0 0 8px ${a.color}25` : 'none',
+            transition: 'all 140ms cubic-bezier(0.16,1,0.3,1)' }}>
+            <span style={{ color: a.color }}>{a.icon}</span>
+            {a.label}
+          </button>);
+
+      })}
+    </div>);
+
+};
+
+// ─── MOBILE GRID ──────────────────────────────────────────────────────────
+const MobileGrid = ({ onOpen, L }) => {
+  const { t } = useC();
+  return (
+    <div style={{ padding: '14px 14px 8px', overflowY: 'auto', height: '100%' }}>
+      <div style={{ marginBottom: 16, padding: 14, background: t.surface2, border: `1px solid ${t.border}`, borderRadius: 4 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.accent, letterSpacing: '0.1em', marginBottom: 5 }}>[ PORTFOLIO OS ]</div>
+        <h1 style={{ fontFamily: "'Syne',sans-serif", fontSize: 17, fontWeight: 600, color: t.fg, letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: 3 }}>{PROFILE.fullName}</h1>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.accent, marginBottom: 2 }}>{L.headline}</div>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7.5, color: t.fgMut }}>{L.location} · {L.availability}</div>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {DESKTOP_FOLDERS.map((folder) =>
+        <button key={folder.id} onClick={() => onOpen(folder.id)}
+        style={{ border: `1px solid ${t.border}`, borderRadius: 3, background: t.surface2,
+          padding: '12px 10px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
+          alignItems: 'center', gap: 5, transition: 'all 140ms' }}>
+            <div style={{ width: 36, height: 32, borderRadius: 2, background: t.surface3,
+            border: `1px solid ${folder.accentColor}30`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            flexDirection: 'column', gap: 1 }}>
+              <span style={{ color: folder.accentColor, fontSize: 14 }}>{folder.icon}</span>
+              <span style={{ fontFamily: "'Noto Sans SC',sans-serif", fontSize: 8, color: `${folder.accentColor}80` }}>{folder.glyph}</span>
+            </div>
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fg, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{L.folders[folder.id]}</span>
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 7, color: t.fgMut }}>{L.folderCounts[folder.id]}</span>
+          </button>
+        )}
+      </div>
+    </div>);
+
+};
+
+// ─── CUSTOM CURSOR ────────────────────────────────────────────────────────
+const CustomCursor = ({ accentHex, mode }) => {
+  const pos    = React.useRef({ x: -100, y: -100 });
+  const trail  = React.useRef({ x: -100, y: -100 });
+  const isDown = React.useRef(false);
+  const isDrag = React.useRef(false);
+  const isHov  = React.useRef(false);
+  const dotRef  = React.useRef(null);
+  const ringRef = React.useRef(null);
+  const rafRef  = React.useRef(null);
+
+  React.useEffect(() => {
+    const hex2rgb = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const [r,g,b] = hex2rgb(accentHex);
+
+    const onMove = (e) => {
+      pos.current = { x: e.clientX, y: e.clientY };
+      // detect hoverable targets
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      isHov.current = !!(el && (el.closest('button') || el.closest('a') || el.closest('[data-hover]')));
+    };
+    const onDown = (e) => { isDown.current = true; };
+    const onUp   = () => { isDown.current = false; isDrag.current = false; };
+    const onDragStart = () => { isDrag.current = true; };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup',   onUp);
+    window.addEventListener('dragstart', onDragStart);
+
+    const tick = () => {
+      // Smooth trail follows pos with spring easing
+      trail.current.x += (pos.current.x - trail.current.x) * 0.12;
+      trail.current.y += (pos.current.y - trail.current.y) * 0.12;
+
+      const dot  = dotRef.current;
+      const ring = ringRef.current;
+      if (!dot || !ring) { rafRef.current = requestAnimationFrame(tick); return; }
+
+      const px = pos.current.x, py = pos.current.y;
+      const tx = trail.current.x, ty = trail.current.y;
+
+      // Dot — snaps exactly to cursor
+      dot.style.transform = `translate(${px - 3}px, ${py - 3}px) scale(${isDown.current ? 0.6 : 1})`;
+
+      // Ring — trails behind, scale on state
+      const hov  = isHov.current;
+      const drag = isDrag.current;
+      const rScale = drag ? 1.4 : hov ? 1.6 : isDown.current ? 0.7 : 1;
+      ring.style.transform = `translate(${tx - 14}px, ${ty - 14}px) scale(${rScale})`;
+      ring.style.borderColor = hov ? `rgba(${r},${g},${b},0.7)` : `rgba(${r},${g},${b},0.3)`;
+      ring.style.boxShadow   = hov ? `0 0 10px rgba(${r},${g},${b},0.25)` : 'none';
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup',   onUp);
+      window.removeEventListener('dragstart', onDragStart);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [accentHex]);
+
+  const isDark = mode === 'dark';
+  return (
+    <>
+      {/* Dot — sharp, snaps to cursor */}
+      <div ref={dotRef} style={{
+        position:'fixed', top:0, left:0, width:6, height:6, borderRadius:'50%',
+        background: accentHex, pointerEvents:'none', zIndex:99999,
+        transition:'transform 60ms cubic-bezier(0.16,1,0.3,1)',
+        willChange:'transform',
+      }} />
+      {/* Ring — lags behind, reactive */}
+      <div ref={ringRef} style={{
+        position:'fixed', top:0, left:0, width:28, height:28, borderRadius:'50%',
+        border:`1.5px solid rgba(77,217,192,0.3)`,
+        pointerEvents:'none', zIndex:99998,
+        transition:'transform 0ms, border-color 180ms, box-shadow 180ms, transform 0ms',
+        willChange:'transform',
+        backdropFilter:'blur(0px)',
+      }} />
+    </>
+  );
+};
+
+// ─── SPRING PHYSICS DRAG HOOK ──────────────────────────────────────────────
+// Returns [pos, handlers] — pos springs to target on release
+const useSpringDrag = (initial, { stiffness=180, damping=22, mass=1 } = {}) => {
+  const [pos, setPos] = React.useState(initial);
+  const state = React.useRef({
+    x: initial.x, y: initial.y,
+    vx:0, vy:0,
+    targetX: initial.x, targetY: initial.y,
+    dragging: false, mx:0, my:0, ox:0, oy:0,
+    raf: null,
+  });
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  const startPhysics = () => {
+    const s = state.current;
+    const step = () => {
+      const dt = 1/60;
+      const ax = (-stiffness*(s.x - s.targetX) - damping*s.vx) / mass;
+      const ay = (-stiffness*(s.y - s.targetY) - damping*s.vy) / mass;
+      s.vx += ax*dt; s.vy += ay*dt;
+      s.x  += s.vx*dt; s.y  += s.vy*dt;
+      const settled = Math.abs(s.x-s.targetX)<0.5 && Math.abs(s.y-s.targetY)<0.5
+                   && Math.abs(s.vx)<0.5 && Math.abs(s.vy)<0.5;
+      if (settled) { s.x=s.targetX; s.y=s.targetY; s.vx=0; s.vy=0; }
+      setPos({ x: Math.round(s.x), y: Math.round(s.y) });
+      if (!settled) s.raf = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(s.raf);
+    s.raf = requestAnimationFrame(step);
+  };
+
+  const onMouseDown = React.useCallback((e) => {
+    if (e.target.closest('.wctrl')) return;
+    const s = state.current;
+    s.dragging = true; s.mx = e.clientX; s.my = e.clientY;
+    s.ox = s.x; s.oy = s.y;
+    cancelAnimationFrame(s.raf);
+    e.preventDefault();
+  }, []);
+
+  React.useEffect(() => {
+    const onMove = (e) => {
+      const s = state.current;
+      if (!s.dragging) return;
+      const W = window.innerWidth, H = window.innerHeight;
+      const nx = clamp(s.ox + e.clientX - s.mx, -200, W - 100);
+      const ny = clamp(s.oy + e.clientY - s.my, 28,   H - 50);
+      s.x = nx; s.y = ny; s.targetX = nx; s.targetY = ny;
+      s.vx = (e.clientX - s.mx) * 0.5; s.vy = (e.clientY - s.my) * 0.5;
+      setPos({ x: Math.round(nx), y: Math.round(ny) });
+    };
+    const onUp = () => {
+      const s = state.current;
+      if (!s.dragging) return;
+      s.dragging = false;
+      // Boundary spring — snap back if out of view
+      const W = window.innerWidth, H = window.innerHeight;
+      s.targetX = clamp(s.x, -200, W - 100);
+      s.targetY = clamp(s.y, 28, H - 50);
+      startPhysics();
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => { window.removeEventListener('mousemove',onMove); window.removeEventListener('mouseup',onUp); };
+  }, []);
+
+  return [pos, onMouseDown];
+};
+
+// ─── SYSTEM MONITOR WIDGET ─────────────────────────────────────────────────
+const MONITOR_STATS = [
+  { id:'marketing',  label:'Marketing Engine',   value:72, unit:'%',  color:'#4d9ef5', note:'Content · Research · SEO' },
+  { id:'analytics',  label:'Analytics Core',     value:88, unit:'%',  color:'#4dd9c0', note:'GA4 · Excel · Power BI' },
+  { id:'platforms',  label:'Platform Nodes',     value:65, unit:'%',  color:'#d94d8a', note:'TikTok · XHS · LinkedIn' },
+  { id:'languages',  label:'Language Runtime',   value:95, unit:'%',  color:'#7ef57e', note:'EN · MS · ZH · TA' },
+  { id:'technical',  label:'Data Processing',    value:78, unit:'%',  color:'#f5c842', note:'Dashboards · BI · Scripts' },
+];
+
+const SystemMonitor = ({ onClose }) => {
+  const { t } = useC();
+  const [tick, setTick] = React.useState(0);
+  const [pos, onDragDown] = useSpringDrag({ x: window.innerWidth - 280, y: 80 });
+  const [minimized, setMinimized] = React.useState(false);
+
+  // Animate bars on mount
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => { setTimeout(() => setMounted(true), 100); }, []);
+
+  // Breathing variation per stat
+  React.useEffect(() => {
+    const t = setInterval(() => setTick(n => n+1), 2200);
+    return () => clearInterval(t);
+  }, []);
+
+  const getVal = (stat, i) => {
+    const wobble = Math.sin((tick + i) * 0.7) * 4;
+    return Math.min(99, Math.max(30, stat.value + wobble));
+  };
+
+  return (
+    <div style={{ position:'absolute', left:pos.x, top:pos.y, width:248, zIndex:800,
+      border:`1px solid ${t.borderMid}`, borderRadius:2,
+      background: t.surface2, boxShadow:`0 12px 40px rgba(0,0,0,0.7), 0 0 0 1px ${t.borderMid}`,
+      overflow:'hidden', userSelect:'none',
+      animation:'staggerIn 320ms cubic-bezier(0.16,1,0.3,1) both' }}>
+      {/* Titlebar */}
+      <div onMouseDown={onDragDown}
+        style={{ height:28, background:t.winTitlebar, borderBottom:`1px solid ${t.winTitlebarBorder}`,
+          display:'flex', alignItems:'center', padding:'0 9px', gap:6, cursor:'grab' }}>
+        <div className="wctrl" style={{ display:'flex', gap:4 }}>
+          <button onClick={onClose}
+            style={{ width:8,height:8,borderRadius:'50%',background:t.red,border:'none',cursor:'pointer',padding:0 }} />
+          <button onClick={() => setMinimized(m=>!m)}
+            style={{ width:8,height:8,borderRadius:'50%',background:t.amber,border:'none',cursor:'pointer',padding:0 }} />
+          <span style={{ width:8,height:8,borderRadius:'50%',background:t.green,display:'inline-block' }} />
+        </div>
+        <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:8.5, color:t.fgSec, flex:1, letterSpacing:'0.06em' }}>
+          SYS_MONITOR.exe
+        </span>
+        <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7, color:t.green,
+          animation:'monitorPulse 1.8s ease-in-out infinite' }}>● LIVE</span>
+      </div>
+      {!minimized && (
+        <div style={{ padding:'10px 12px' }}>
+          <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.accent,
+            letterSpacing:'0.1em', marginBottom:10 }}>
+            [root@portfolio ~]$ top
+          </div>
+          {MONITOR_STATS.map((stat, i) => {
+            const val = mounted ? getVal(stat, i) : 0;
+            return (
+              <div key={stat.id} style={{ marginBottom:9,
+                animation:`staggerIn 300ms cubic-bezier(0.16,1,0.3,1) ${i*60}ms both` }}>
+                <div style={{ display:'flex', justifyContent:'space-between', marginBottom:3 }}>
+                  <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                    color:t.fgSec, letterSpacing:'0.06em' }}>{stat.label}</span>
+                  <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                    color:stat.color, letterSpacing:'0.06em' }}>
+                    {Math.round(val)}{stat.unit}
+                  </span>
+                </div>
+                {/* Bar */}
+                <div style={{ height:3, background:t.surface3, borderRadius:2, overflow:'hidden' }}>
+                  <div style={{ height:'100%', borderRadius:2,
+                    background: `linear-gradient(90deg, ${stat.color}cc, ${stat.color})`,
+                    width: `${val}%`,
+                    transition:'width 1.8s cubic-bezier(0.16,1,0.3,1)',
+                    boxShadow:`0 0 6px ${stat.color}60` }} />
+                </div>
+                <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:6.5,
+                  color:t.fgMut, marginTop:2, letterSpacing:'0.04em' }}>{stat.note}</div>
+              </div>
+            );
+          })}
+          <div style={{ borderTop:`1px solid ${t.border}`, paddingTop:8, marginTop:4,
+            fontFamily:"'JetBrains Mono',monospace", fontSize:7, color:t.fgMut,
+            display:'flex', justifyContent:'space-between' }}>
+            <span>UPTIME: {new Date().toISOString().slice(11,19)}</span>
+            <span style={{ color:t.green }}>STATUS: OK</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ─── TWEAKS PANEL (EXPRESSIVE) ─────────────────────────────────────────────
+// Three expressive controls that change the *feel* of the OS, not single pixels
+const TweaksOverlay = ({ tweaks, setTweak, onClose }) => {
+  const { t } = useC();
+
+  // VIBE: changes window opacity/glass feel + bg intensity
+  // DENSITY: changes font sizes + spacing across the UI
+  // SIGNAL: changes animation speed + distortion intensity
+
+  const VIBES = [
+    { id:'grounded', label:'Grounded', desc:'Solid surfaces, no glass', icon:'◼' },
+    { id:'glass',    label:'Glass',    desc:'Frosted transparency',     icon:'◻' },
+    { id:'ghost',    label:'Ghost',    desc:'Ultra-minimal, near-empty', icon:'○' },
+  ];
+  const DENSITIES = [
+    { id:'compact',  label:'Compact',  desc:'Dense, information-first' },
+    { id:'balanced', label:'Balanced', desc:'Default rhythm'           },
+    { id:'airy',     label:'Airy',     desc:'Breathing room, editorial'},
+  ];
+  const SIGNALS = [
+    { id:'flat',     label:'Flat',     desc:'No motion, pure grid'     },
+    { id:'smooth',   label:'Smooth',   desc:'Subtle spring movement'   },
+    { id:'electric', label:'Electric', desc:'Fast, reactive, wired'    },
+  ];
+
+  const Section = ({ label, children }) => (
+    <div style={{ marginBottom:18 }}>
+      <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut,
+        letterSpacing:'0.14em', textTransform:'uppercase', marginBottom:10,
+        paddingBottom:5, borderBottom:`1px solid ${t.border}` }}>{label}</div>
+      {children}
+    </div>
+  );
+
+  const OptionRow = ({ options, value, onChange }) => (
+    <div style={{ display:'flex', flexDirection:'column', gap:5 }}>
+      {options.map(opt => {
+        const active = value === opt.id;
+        return (
+          <button key={opt.id} onClick={() => onChange(opt.id)}
+            style={{ display:'flex', alignItems:'center', gap:10,
+              padding:'8px 10px', borderRadius:2, cursor:'pointer', border:'none',
+              background: active ? t.accentDim : t.surface3,
+              outline:`1px solid ${active ? t.accent+'60' : 'transparent'}`,
+              transition:'all 140ms cubic-bezier(0.16,1,0.3,1)',
+              textAlign:'left', width:'100%' }}>
+            {opt.icon && <span style={{ color: active ? t.accent : t.fgMut, fontSize:13, flexShrink:0 }}>{opt.icon}</span>}
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontFamily:"'Syne',sans-serif", fontSize:12, fontWeight:500,
+                color: active ? t.fg : t.fgSec, letterSpacing:'-0.01em' }}>{opt.label}</div>
+              <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5,
+                color: active ? t.accent : t.fgMut, letterSpacing:'0.04em', marginTop:1 }}>{opt.desc}</div>
+            </div>
+            {active && <span style={{ color:t.accent, fontSize:10, flexShrink:0 }}>✓</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className="settings-open" style={{
+      position:'fixed', bottom:50, left:16, width:268, zIndex:2100,
+      background:t.surface1, border:`1px solid ${t.borderMid}`,
+      borderRadius:4,
+      boxShadow:`0 20px 56px rgba(0,0,0,0.75), 0 0 0 1px ${t.borderMid}, 0 0 40px ${t.accentGlow}`,
+      overflow:'hidden', maxHeight:'calc(100vh - 80px)', overflowY:'auto',
+    }}>
+      <div style={{ padding:'10px 14px', borderBottom:`1px solid ${t.border}`,
+        background:t.winTitlebar, display:'flex', alignItems:'center', justifyContent:'space-between',
+        position:'sticky', top:0, zIndex:10 }}>
+        <div>
+          <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:9.5, color:t.fg, letterSpacing:'0.1em' }}>
+            ◈ TWEAKS
+          </span>
+          <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7, color:t.fgMut, letterSpacing:'0.08em', marginTop:1 }}>
+            Reshape the feel
+          </div>
+        </div>
+        <button onClick={onClose}
+          style={{ background:'none', border:'none', color:t.fgMut, cursor:'pointer', fontSize:13, padding:0, lineHeight:1 }}>✕</button>
+      </div>
+      <div style={{ padding:'14px 14px' }}>
+        <Section label="① SURFACE VIBE — Window material">
+          <OptionRow options={VIBES} value={tweaks.vibe} onChange={v => setTweak('vibe', v)} />
+        </Section>
+        <Section label="② DENSITY — Spatial rhythm">
+          <OptionRow options={DENSITIES} value={tweaks.density} onChange={v => setTweak('density', v)} />
+        </Section>
+        <Section label="③ SIGNAL — Motion intensity">
+          <OptionRow options={SIGNALS} value={tweaks.signal} onChange={v => setTweak('signal', v)} />
+        </Section>
+        {/* Monitor widget toggle */}
+        <div style={{ borderTop:`1px solid ${t.border}`, paddingTop:12 }}>
+          <div style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:7.5, color:t.fgMut,
+            letterSpacing:'0.14em', textTransform:'uppercase', marginBottom:8 }}>WIDGETS</div>
+          <button onClick={() => setTweak('showMonitor', !tweaks.showMonitor)}
+            style={{ width:'100%', padding:'8px 10px', borderRadius:2, cursor:'pointer',
+              background: tweaks.showMonitor ? t.accentDim : t.surface3,
+              border:`1px solid ${tweaks.showMonitor ? t.accent+'60' : t.border}`,
+              color: tweaks.showMonitor ? t.accent : t.fgSec,
+              fontFamily:"'JetBrains Mono',monospace", fontSize:9, letterSpacing:'0.06em',
+              display:'flex', alignItems:'center', gap:8, transition:'all 140ms' }}>
+            <span>⊞</span>
+            {tweaks.showMonitor ? '[ SYS_MONITOR ON ]' : 'SYS_MONITOR OFF'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── BOOT SCREEN ──────────────────────────────────────────────────────────
+const BootScreen = ({ onDone, L }) => {
+  const [lines, setLines] = React.useState([]);
+  React.useEffect(() => {
+    let i = 0;
+    const timer = setInterval(() => {
+      setLines((prev) => [...prev, L.bootLines[i]]);
+      i++;
+      if (i >= L.bootLines.length) {clearInterval(timer);setTimeout(onDone, 350);}
+    }, 130);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: '#0a0a0b',
+      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+      <div style={{ marginBottom: 32, textAlign: 'center' }}>
+        <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 13, fontWeight: 700,
+          color: 'rgba(255,255,255,0.12)', letterSpacing: '0.24em', textTransform: 'uppercase', marginBottom: 4 }}>
+          PAVEN GOPALA KRISHNAN
+        </div>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(255,255,255,0.08)', letterSpacing: '0.16em' }}>
+          PORTFOLIO OS \u00B7 v2.0
+        </div>
+      </div>
+      <div style={{ width: 340 }}>
+        {lines.map((line, i) =>
+        <div key={i} className="boot-line"
+        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5, lineHeight: 1.95,
+          letterSpacing: '0.04em',
+          color: i === lines.length - 1 ? '#4dd9c0' : i === 0 ? '#3a3a44' : '#2a2a32' }}>
+            {line || '\u00A0'}
+          </div>
+        )}
+      </div>
+    </div>);
+
+};
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "vibe": "grounded",
+  "density": "balanced",
+  "signal": "electric",
+  "showMonitor": true
+}/*EDITMODE-END*/;
+
+const App = () => {
+  const [mode,      setMode]      = React.useState(getInitMode);
+  const [accentKey, setAccentKey] = React.useState(getInitAccent);
+  const [langKey,   setLangKey]   = React.useState(getInitLang);
+  const [windows,   setWindows]   = React.useState([]);
+  const [activeId,  setActiveId]  = React.useState(null);
+  const [time,      setTime]      = React.useState('');
+  const [booted,    setBooted]    = React.useState(false);
+  const [isMobile,  setIsMobile]  = React.useState(window.innerWidth < 768);
+  const [activeProject, setActiveProject] = React.useState(null);
+  const [showSettings,  setShowSettings]  = React.useState(false);
+  const [showTweaks,    setShowTweaks]    = React.useState(false);
+  const [tweaks,        setTweaksState]   = React.useState(TWEAK_DEFAULTS);
+  const setTweak = (k, v) => {
+    setTweaksState(prev => {
+      const next = typeof k === 'object' ? {...prev,...k} : {...prev,[k]:v};
+      window.parent.postMessage({ type:'__edit_mode_set_keys', edits: next }, '*');
+      return next;
+    });
+  };
+
+  const t = makeTheme(mode, accentKey);
+  const L = LANG[langKey] || LANG.en;
+  const accentHex = mode === 'dark' ? ACCENTS[accentKey].dark : ACCENTS[accentKey].light;
+
+  React.useEffect(() => {
+    const tick = () => {
+      const d = new Date();
+      setTime(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`);
+    };
+    tick();const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  React.useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const openWindow = React.useCallback((id) => {
+    setShowSettings(false);
+    if (isMobile) {
+      const def = WIN_DEFS[id] || { title: id, filetype: '[WEB]', w: 400, h: 400 };
+      setWindows([{ id, ...def, x: 0, y: 0 }]);
+      setActiveId(id);return;
+    }
+    setWindows((prev) => {
+      const exists = prev.find((w) => w.id === id);
+      if (exists) {setActiveId(id);return prev.map((w) => w.id === id ? { ...w, minimized: false } : w);}
+      const def = WIN_DEFS[id] || { title: id, filetype: '[WEB]', w: 520, h: 420 };
+      const offset = prev.length * 22;
+      const vw = window.innerWidth,vh = window.innerHeight;
+      const baseX = Math.round((vw - def.w) * 0.38) + 96 + offset % 140;
+      const baseY = Math.round((vh - def.h) * 0.15) + 30 + offset % 80;
+      return [...prev, { id, ...def, x: baseX, y: baseY, minimized: false }];
+    });
+    setActiveId(id);
+  }, [isMobile]);
+
+  const openProject = React.useCallback((project) => {
+    setActiveProject(project);
+    const winId = 'project-detail';
+    setWindows((prev) => {
+      const def = WIN_DEFS[winId];
+      const exists = prev.find((w) => w.id === winId);
+      if (exists) return prev.map((w) => w.id === winId ? { ...w, title: `/projects/${project.slug}`, minimized: false } : w);
+      const offset = prev.length * 22;
+      const vw = window.innerWidth,vh = window.innerHeight;
+      const baseX = Math.round((vw - def.w) * 0.4) + 96 + offset % 120;
+      const baseY = Math.round((vh - def.h) * 0.16) + 30 + offset % 70;
+      return [...prev, { id: winId, ...def, title: `/projects/${project.slug}`, x: baseX, y: baseY, minimized: false }];
+    });
+    setActiveId(winId);
+  }, []);
+
+  const closeWindow = (id) => {setWindows((prev) => prev.filter((w) => w.id !== id));if (activeId === id) setActiveId(null);};
+  const focusWindow = (id) => {setWindows((prev) => prev.map((w) => w.id === id ? { ...w, minimized: false } : w));setActiveId(id);};
+
+  const openIds = new Set(windows.filter((w) => !w.minimized).map((w) => w.id));
+
+  React.useEffect(() => {
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode')   setShowTweaks(true);
+      if (e.data?.type === '__deactivate_edit_mode') setShowTweaks(false);
+    });
+    window.parent.postMessage({ type:'__edit_mode_available' }, '*');
+  }, []);
+
+  const ctxVal = React.useMemo(() => ({ t, mode, accentKey, langKey, L }), [t, mode, accentKey, langKey, L]);
+
+  if (!booted) {
+    return (
+      <Ctx.Provider value={ctxVal}>
+        <BootScreen onDone={() => setBooted(true)} L={L} />
+      </Ctx.Provider>);
+
+  }
+
+  return (
+    <Ctx.Provider value={ctxVal}>
+      {/* Custom cursor */}
+      <CustomCursor accentHex={accentHex} mode={mode} />
+
+      {/* Parallax canvas background */}
+      <ParallaxBg mode={mode} accent={accentHex} />
+
+      {/* Sysbar */}
+      <Sysbar time={time} mode={mode} L={L} />
+
+      {/* Desktop area */}
+      <div style={{ position: 'fixed', top: 24, bottom: 40, left: 0, right: 0, overflow: 'hidden', zIndex: 1 }}>
+
+        {/* Desktop folder icons */}
+        {!isMobile &&
+        <div style={{ position: 'absolute', top: 14, left: 14, display: 'flex', flexDirection: 'column', gap: 4, zIndex: 10 }}>
+            {DESKTOP_FOLDERS.map((folder, i) =>
+          <div key={folder.id} className="stagger-in" style={{ animationDelay:`${i*55}ms` }}>
+            <FolderIcon folder={folder}
+            label={L.folders[folder.id]}
+            count={L.folderCounts[folder.id]}
+            onClick={openWindow} />
+          </div>
+          )}
+          </div>
+        }
+
+        {/* Mobile app grid */}
+        {isMobile && windows.length === 0 &&
+        <div style={{ position: 'absolute', inset: 0 }}>
+            <MobileGrid onOpen={openWindow} L={L} />
+          </div>
+        }
+
+        {/* Desktop hero profile */}
+        {!isMobile && windows.length === 0 &&
+        <div style={{ position: 'absolute', top: '50%', left: '54%', transform: 'translate(-50%,-50%)',
+          textAlign: 'center', userSelect: 'none', pointerEvents: 'none', maxWidth: 520 }}>
+            {/* Ghost watermark */}
+            <div style={{ fontFamily: "'Noto Sans SC',sans-serif", fontSize: 112, fontWeight: 700,
+              color: mode === 'dark' ? 'rgba(255,255,255,0.015)' : 'rgba(0,0,0,0.035)',
+              lineHeight: 1, letterSpacing: '0.1em', marginBottom: -20, pointerEvents: 'none' }}>
+              PGK
+            </div>
+            {/* Name */}
+            <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 28, fontWeight: 700,
+              color: mode === 'dark' ? 'rgba(255,255,255,0.72)' : 'rgba(0,0,0,0.7)',
+              letterSpacing: '-0.02em', lineHeight: 1.1, marginBottom: 8 }}>
+              {PROFILE.fullName}
+            </div>
+            {/* Headline */}
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: t.accent,
+              letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 4 }}>
+              {L.headline}
+            </div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8.5, color: t.fgMut,
+              letterSpacing: '0.06em', marginBottom: 20 }}>
+              {L.subheadline}
+            </div>
+            {/* Divider */}
+            <div style={{ width: 48, height: 1, background: t.accent, margin: '0 auto 18px', opacity: 0.5 }} />
+            {/* CTA hint */}
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: t.fgMut,
+              letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+              {L.openFolder}
+            </div>
+          </div>
+        }
+
+        {/* Quick actions */}
+        {!isMobile && <QuickActions onOpen={openWindow} L={L} />}
+
+        {/* Windows */}
+        {windows.map((win, idx) =>
+        <Win key={win.id} win={win} isActive={activeId === win.id}
+        onFocus={focusWindow} onClose={closeWindow}
+        zIndex={10 + idx * 5} isMobile={isMobile} tweaks={tweaks}>
+            {win.id === 'projects' && <ProjectsList onOpenProject={openProject} />}
+            {win.id === 'certifications' && <CertContent />}
+            {win.id === 'resume' && <ResumeContent />}
+            {win.id === 'skills' && <SkillsContent />}
+            {win.id === 'about' && <AboutContent />}
+            {win.id === 'contact' && <ContactContent />}
+            {win.id === 'project-detail' && <ProjectDetail project={activeProject} />}
+          </Win>
+        )}
+
+        {/* Mobile back button */}
+        {isMobile && windows.length > 0 &&
+        <button onClick={() => {setWindows([]);setActiveId(null);}}
+        style={{ position: 'fixed', top: 24, right: 0, zIndex: 2000,
+          fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: t.fgSec,
+          background: t.surface2, border: `1px solid ${t.border}`,
+          padding: '5px 10px', cursor: 'pointer', borderRadius: '0 0 0 3px' }}>
+            ← BACK
+          </button>
+        }
+      </div>
+
+      {/* Taskbar */}
+      <Taskbar windows={windows} activeId={activeId}
+      onFocus={focusWindow} onOpen={openWindow}
+      time={time} onOpenSettings={() => setShowSettings((s) => !s)}
+      openIds={openIds} L={L} />
+
+      {/* System Monitor widget */}
+      {tweaks.showMonitor && !isMobile &&
+        <div style={{ position:'fixed', top:24, bottom:40, left:0, right:0, pointerEvents:'none', zIndex:600 }}>
+          <div style={{ position:'absolute', inset:0 }}>
+            <div style={{ pointerEvents:'all', display:'inline-block' }}>
+              <SystemMonitor onClose={() => setTweak('showMonitor', false)} />
+            </div>
+          </div>
+        </div>
+      }
+
+      {/* Tweaks overlay */}
+      {showTweaks &&
+        <TweaksOverlay tweaks={tweaks} setTweak={setTweak}
+          onClose={() => {
+            setShowTweaks(false);
+            window.parent.postMessage({ type:'__edit_mode_dismissed' }, '*');
+          }} />
+      }
+
+      {/* Settings panel */}
+      {showSettings &&
+      <SettingsPanel
+        mode={mode} accentKey={accentKey} langKey={langKey}
+        setMode={setMode} setAccentKey={setAccentKey} setLangKey={setLangKey}
+        onClose={() => setShowSettings(false)} />
+      }
+    </Ctx.Provider>);
+
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
