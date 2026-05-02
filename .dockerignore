@@ -1,0 +1,9 @@
+.git
+.gitignore
+.next
+node_modules
+scaffold-temp
+coverage
+npm-debug.log*
+README.md
+docs

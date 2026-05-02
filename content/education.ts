@@ -1,0 +1,38 @@
+export const education = [
+  {
+    id: "education-temasek-polytechnic-marketing",
+    institution: "Temasek Polytechnic",
+    qualification: "Diploma",
+    fieldOfStudy: "Marketing",
+    startDate: "2024-04-01",
+    endDate: "2027-03-31",
+    location: "Singapore",
+    relevantCoursework: [
+      "Digital Marketing",
+      "Applied Analytics",
+      "Consumer Psychology",
+      "Marketing Strategy",
+      "SEO/SEM",
+      "Campaign reporting",
+      "A/B testing",
+      "Statistics",
+      "STP / 4Ps / 7Ps / positioning",
+    ],
+    summary: "Diploma in Marketing with a focus on digital marketing and applied analytics.",
+    description:
+      "Current diploma studies covering marketing strategy, consumer behavior, analytics, search fundamentals, and structured campaign evaluation.",
+    status: "current",
+    featured: true,
+    sortOrder: 1,
+    tags: ["education", "marketing", "analytics", "strategy"],
+    display: {
+      icon: "graduation-cap",
+      accentColor: "#0f766e",
+      folder: "About Me",
+      openMode: "page",
+      route: "/about",
+      desktop: { x: 120, y: 120, width: 520, height: 360, defaultWindowState: "normal" },
+      scene3d: { x: 0, y: 1, z: 2, rotation: [0, 0.1, 0], scale: 1 },
+    },
+  },
+];
