@@ -3,7 +3,10 @@
     "allow": [
       "WebFetch(domain:api.anthropic.com)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Pavin\\\\Documents\\\\GitHub\\\\Marketing-Portfolio\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(Remove-Item -Recurse -Force app/about, app/api, app/certifications, app/contact, \"app/desktop-preview\", app/projects, app/resume, app/page.tsx)"
     ]
   }
 }
