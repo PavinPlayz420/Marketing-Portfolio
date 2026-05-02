@@ -18,6 +18,7 @@ export const containers = [
     display: {
       icon: "monitor",
       accentColor: "#0f172a",
+      folder: "Desktop",
       openMode: "folder",
       route: "/desktop-preview",
       desktop: { x: 20, y: 20, width: 960, height: 640, defaultWindowState: "maximized" },

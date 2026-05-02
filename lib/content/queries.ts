@@ -11,7 +11,7 @@ import type {
   Skill,
   SkillCategory,
 } from "@/lib/content/schemas";
-import { sortBySortOrder } from "@/lib/display/helpers";
+import { buildDisplayMetadataAudit, sortBySortOrder } from "@/lib/display/helpers";
 
 import { validateAllContent } from "./loaders";
 
@@ -92,6 +92,22 @@ export function getContainers(): ContentContainer[] {
 
 export function getDisplayNodes(): DisplayNode[] {
   return validateAllContent().displayNodes;
+}
+
+export function getDisplayMetadataAudit() {
+  const datasets = validateAllContent();
+
+  return buildDisplayMetadataAudit({
+    containers: datasets.containers,
+    displayNodes: datasets.displayNodes,
+    projects: datasets.projects,
+    certifications: datasets.certifications,
+    resumeAssets: datasets.resumeAssets,
+    skills: datasets.skills,
+    profile: datasets.profile,
+    education: datasets.education,
+    experience: datasets.experience,
+  });
 }
 
 export function searchContent(query: string): SearchResult[] {

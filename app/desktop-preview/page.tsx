@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { DesktopDataDebug } from "@/components/sections/desktop-data-debug";
-import { getContainers, getDisplayNodes } from "@/lib/content";
+import { getContainers, getDisplayMetadataAudit, getDisplayNodes } from "@/lib/content";
 import { buildMetadata } from "@/lib/content/seo";
 
 export const metadata: Metadata = buildMetadata(
@@ -19,7 +19,11 @@ export default function DesktopPreviewPage() {
           and 3D data model clearly.
         </p>
       </div>
-      <DesktopDataDebug containers={getContainers()} displayNodes={getDisplayNodes()} />
+      <DesktopDataDebug
+        containers={getContainers()}
+        displayNodes={getDisplayNodes()}
+        audit={getDisplayMetadataAudit()}
+      />
     </div>
   );
 }

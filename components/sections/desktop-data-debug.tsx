@@ -1,14 +1,44 @@
-import type { ContentContainer, DisplayNode } from "@/lib/content";
-import { formatDesktopMeta, formatScene3DMeta } from "@/lib/display/helpers";
+import type { ContentContainer, DisplayMetadataAudit, DisplayNode } from "@/lib/content";
+import { formatDesktopMeta, formatOpenTarget, formatScene3DMeta } from "@/lib/display/helpers";
 
 type DesktopDataDebugProps = {
   containers: ContentContainer[];
   displayNodes: DisplayNode[];
+  audit: DisplayMetadataAudit;
 };
 
-export function DesktopDataDebug({ containers, displayNodes }: DesktopDataDebugProps) {
+export function DesktopDataDebug({ containers, displayNodes, audit }: DesktopDataDebugProps) {
   return (
     <div className="grid gap-8">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-950">Validation Summary</h2>
+          <p className="text-sm text-slate-600">
+            Plain audit output for the future fake desktop, window, modal, and 3D scene layer.
+          </p>
+        </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {audit.coverage.map((item) => (
+            <article key={item.id} className="rounded-2xl border border-slate-200 p-4">
+              <p className="text-sm font-medium text-slate-950">{item.label}</p>
+              <p className="mt-2 text-sm text-slate-600">
+                mapped {item.mapped} / {item.expected}
+              </p>
+            </article>
+          ))}
+        </div>
+        <div className="mt-6 rounded-2xl border border-slate-200 p-4">
+          <p className="text-sm font-medium text-slate-950">Issues</p>
+          <ul className="mt-2 grid gap-2 text-sm text-slate-700">
+            {audit.issues.length > 0 ? (
+              audit.issues.map((issue) => <li key={issue}>{issue}</li>)
+            ) : (
+              <li>No issues detected.</li>
+            )}
+          </ul>
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="space-y-2">
           <h2 className="text-xl font-semibold tracking-tight text-slate-950">Containers</h2>
@@ -36,12 +66,16 @@ export function DesktopDataDebug({ containers, displayNodes }: DesktopDataDebugP
                   <dd>{container.display.openMode ?? "n/a"}</dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-950">Route</dt>
-                  <dd>{container.display.route ?? "n/a"}</dd>
+                  <dt className="font-medium text-slate-950">Target</dt>
+                  <dd>{formatOpenTarget(container.display)}</dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-950">Icon</dt>
                   <dd>{container.display.icon ?? "n/a"}</dd>
+                </div>
+                <div>
+                  <dt className="font-medium text-slate-950">Folder</dt>
+                  <dd>{container.display.folder ?? "n/a"}</dd>
                 </div>
                 <div>
                   <dt className="font-medium text-slate-950">Desktop</dt>
@@ -89,8 +123,9 @@ export function DesktopDataDebug({ containers, displayNodes }: DesktopDataDebugP
                 <th className="px-3 py-2 font-medium">Entity</th>
                 <th className="px-3 py-2 font-medium">Container</th>
                 <th className="px-3 py-2 font-medium">Open mode</th>
-                <th className="px-3 py-2 font-medium">Route</th>
+                <th className="px-3 py-2 font-medium">Target</th>
                 <th className="px-3 py-2 font-medium">Icon</th>
+                <th className="px-3 py-2 font-medium">Folder</th>
                 <th className="px-3 py-2 font-medium">Desktop</th>
                 <th className="px-3 py-2 font-medium">Scene3D</th>
               </tr>
@@ -104,8 +139,9 @@ export function DesktopDataDebug({ containers, displayNodes }: DesktopDataDebugP
                   </td>
                   <td className="px-3 py-3">{node.parentContainerId}</td>
                   <td className="px-3 py-3">{node.display.openMode ?? "n/a"}</td>
-                  <td className="px-3 py-3">{node.display.route ?? "n/a"}</td>
+                  <td className="px-3 py-3">{formatOpenTarget(node.display)}</td>
                   <td className="px-3 py-3">{node.display.icon ?? "n/a"}</td>
+                  <td className="px-3 py-3">{node.display.folder ?? "n/a"}</td>
                   <td className="px-3 py-3">{formatDesktopMeta(node.display)}</td>
                   <td className="px-3 py-3">{formatScene3DMeta(node.display)}</td>
                 </tr>

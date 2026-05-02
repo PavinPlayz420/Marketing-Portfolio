@@ -22,6 +22,7 @@ import {
   siteConfigSchema,
   skillSchema,
 } from "@/lib/content/schemas";
+import { assertDisplayMetadataIntegrity } from "@/lib/display/helpers";
 
 function parseDataset<T>(name: string, schema: { parse: (input: unknown) => T }, input: unknown): T {
   try {
@@ -61,6 +62,18 @@ const parsedDisplayNodes = parseDataset(
   displayNodeSchema.array(),
   displayNodes,
 );
+
+assertDisplayMetadataIntegrity({
+  containers: parsedContainers,
+  displayNodes: parsedDisplayNodes,
+  projects: parsedProjects,
+  certifications: parsedCertifications,
+  resumeAssets: parsedResumeAssets,
+  skills: parsedSkills,
+  profile: parsedProfile,
+  education: parsedEducation,
+  experience: parsedExperience,
+});
 
 export function validateAllContent() {
   return {

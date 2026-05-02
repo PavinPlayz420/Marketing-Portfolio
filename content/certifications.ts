@@ -48,6 +48,8 @@ export const certifications = [
       folder: "Certifications",
       openMode: "page",
       route: "/certifications",
+      desktop: { x: 300, y: 150, width: 500, height: 300, defaultWindowState: "normal" },
+      scene3d: { x: 2.5, y: 1.2, z: 1.3, rotation: [0, 0.4, 0], scale: 0.95 },
     },
   },
   {
@@ -72,6 +74,8 @@ export const certifications = [
       folder: "Certifications",
       openMode: "page",
       route: "/certifications",
+      desktop: { x: 340, y: 190, width: 500, height: 300, defaultWindowState: "normal" },
+      scene3d: { x: 2.9, y: 1.2, z: 1.5, rotation: [0, 0.45, 0], scale: 0.95 },
     },
   },
   {
@@ -96,6 +100,8 @@ export const certifications = [
       folder: "Certifications",
       openMode: "page",
       route: "/certifications",
+      desktop: { x: 380, y: 230, width: 500, height: 300, defaultWindowState: "normal" },
+      scene3d: { x: 3.3, y: 1.2, z: 1.7, rotation: [0, 0.5, 0], scale: 0.95 },
     },
   },
   {
@@ -120,6 +126,8 @@ export const certifications = [
       folder: "Certifications",
       openMode: "page",
       route: "/certifications",
+      desktop: { x: 420, y: 270, width: 500, height: 300, defaultWindowState: "normal" },
+      scene3d: { x: 3.7, y: 1.2, z: 1.9, rotation: [0, 0.55, 0], scale: 0.95 },
     },
   },
   {
@@ -144,6 +152,8 @@ export const certifications = [
       folder: "Certifications",
       openMode: "page",
       route: "/certifications",
+      desktop: { x: 460, y: 310, width: 500, height: 300, defaultWindowState: "normal" },
+      scene3d: { x: 4.1, y: 1.2, z: 2.1, rotation: [0, 0.6, 0], scale: 0.95 },
     },
   },
 ];

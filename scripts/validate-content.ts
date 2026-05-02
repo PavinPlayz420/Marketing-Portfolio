@@ -1,6 +1,7 @@
-import { validateAllContent } from "../lib/content";
+import { getDisplayMetadataAudit, validateAllContent } from "../lib/content";
 
 const datasets = validateAllContent();
+const audit = getDisplayMetadataAudit();
 
 console.log("Content validation passed.");
 console.log(
@@ -12,6 +13,7 @@ console.log(
       resumeAssets: datasets.resumeAssets.length,
       containers: datasets.containers.length,
       displayNodes: datasets.displayNodes.length,
+      displayCoverage: audit.coverage,
     },
     null,
     2,

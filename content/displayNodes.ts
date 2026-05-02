@@ -1,142 +1,99 @@
-export const displayNodes = [
-  {
-    id: "node-projects-folder",
-    label: "Projects",
-    entityType: "container",
-    entityId: "container-projects",
+import { certifications } from "@/content/certifications";
+import { containers } from "@/content/containers";
+import { education } from "@/content/education";
+import { experience } from "@/content/experience";
+import { profile } from "@/content/profile";
+import { projects } from "@/content/projects";
+import { resumeAssets } from "@/content/resumeAssets";
+import { skills } from "@/content/skills";
+import { requireSpatialDisplayMeta } from "@/lib/display/helpers";
+import type { DisplayMeta } from "@/lib/display/types";
+
+function createEntityKey(entityType: string, entityId: string): string {
+  return `${entityType}:${entityId}`;
+}
+
+function createItemSource(
+  entityType: string,
+  entityId: string,
+  label: string,
+  display: DisplayMeta,
+): [string, { label: string; display: DisplayMeta }] {
+  return [createEntityKey(entityType, entityId), { label, display }];
+}
+
+const itemSources = new Map<string, { label: string; display: DisplayMeta }>([
+  ...projects.map((project) =>
+    createItemSource("project", project.id, project.title, project.display as DisplayMeta),
+  ),
+  ...certifications.map((certification) =>
+    createItemSource(
+      "certification",
+      certification.id,
+      certification.title,
+      certification.display as DisplayMeta,
+    ),
+  ),
+  ...resumeAssets.map((resumeAsset) =>
+    createItemSource(
+      "resumeAsset",
+      resumeAsset.id,
+      resumeAsset.title,
+      resumeAsset.display as DisplayMeta,
+    ),
+  ),
+  ...skills.map((skill) =>
+    createItemSource("skill", skill.id, skill.name, skill.display as DisplayMeta),
+  ),
+  createItemSource("profile", profile.id, profile.fullName, profile.display as DisplayMeta),
+  ...education.map((record) =>
+    createItemSource(
+      "education",
+      record.id,
+      record.institution,
+      record.display as DisplayMeta,
+    ),
+  ),
+  ...experience.map((record) =>
+    createItemSource("experience", record.id, record.role, record.display as DisplayMeta),
+  ),
+]);
+
+const sectionNodes = containers
+  .filter((container) => container.parentContainerId === "container-desktop")
+  .map((container) => ({
+    id: `node-${container.slug}-folder`,
+    label: container.name,
+    entityType: "container" as const,
+    entityId: container.id,
     parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-kanban",
-      openMode: "folder",
-      route: "/projects",
-      desktop: { x: 64, y: 64, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: -2, y: 0.4, z: 0.8, rotation: [0, -0.2, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-certifications-folder",
-    label: "Certifications",
-    entityType: "container",
-    entityId: "container-certifications",
-    parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-badge",
-      openMode: "folder",
-      route: "/certifications",
-      desktop: { x: 64, y: 180, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: -1, y: 0.4, z: 0.9, rotation: [0, -0.1, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-resume-folder",
-    label: "Resume",
-    entityType: "container",
-    entityId: "container-resume",
-    parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-open-dot",
-      openMode: "folder",
-      route: "/resume",
-      desktop: { x: 64, y: 296, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 0, y: 0.4, z: 1, rotation: [0, 0, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-skills-folder",
-    label: "Skills",
-    entityType: "container",
-    entityId: "container-skills",
-    parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-cog",
-      openMode: "folder",
-      route: "/about",
-      desktop: { x: 64, y: 412, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 1, y: 0.4, z: 1.1, rotation: [0, 0.1, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-about-folder",
-    label: "About Me",
-    entityType: "container",
-    entityId: "container-about",
-    parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-user",
-      openMode: "folder",
-      route: "/about",
-      desktop: { x: 64, y: 528, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 2, y: 0.4, z: 1.2, rotation: [0, 0.2, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-contact-folder",
-    label: "Contact",
-    entityType: "container",
-    entityId: "container-contact",
-    parentContainerId: "container-desktop",
-    display: {
-      icon: "folder-heart",
-      openMode: "folder",
-      route: "/contact",
-      desktop: { x: 64, y: 644, width: 200, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 3, y: 0.4, z: 1.3, rotation: [0, 0.3, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-excel-project",
-    label: "Real-Time Excel Dashboard",
-    entityType: "project",
-    entityId: "project-real-time-excel-dashboard",
-    parentContainerId: "container-projects",
-    display: {
-      icon: "file-spreadsheet",
-      openMode: "page",
-      route: "/projects/real-time-excel-dashboard",
-      desktop: { x: 320, y: 120, width: 220, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: -1.4, y: 0.8, z: 1.1, rotation: [0, -0.25, 0], scale: 1.05 },
-    },
-  },
-  {
-    id: "node-power-bi-project",
-    label: "Power BI Dashboard",
-    entityType: "project",
-    entityId: "project-power-bi-dashboard",
-    parentContainerId: "container-projects",
-    display: {
-      icon: "chart-no-axes-combined",
-      openMode: "page",
-      route: "/projects/power-bi-dashboard",
-      desktop: { x: 320, y: 252, width: 220, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 1.5, y: 0.8, z: 1.3, rotation: [0, 0.25, 0], scale: 1.05 },
-    },
-  },
-  {
-    id: "node-google-analytics-cert",
-    label: "Google Analytics Certification",
-    entityType: "certification",
-    entityId: "cert-google-analytics",
-    parentContainerId: "container-certifications",
-    display: {
-      icon: "badge-check",
-      openMode: "page",
-      route: "/certifications",
-      desktop: { x: 560, y: 120, width: 220, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 2.1, y: 1.2, z: 1.1, rotation: [0, 0.35, 0], scale: 1 },
-    },
-  },
-  {
-    id: "node-resume-en",
-    label: "English Resume",
-    entityType: "resumeAsset",
-    entityId: "resume-en",
-    parentContainerId: "container-resume",
-    display: {
-      icon: "file-text",
-      openMode: "download",
-      route: "/resume",
-      desktop: { x: 560, y: 252, width: 220, height: 120, defaultWindowState: "normal" },
-      scene3d: { x: 0.8, y: 0.7, z: 1.7, rotation: [0, 0.15, 0], scale: 0.95 },
-    },
-  },
-];
+    display: requireSpatialDisplayMeta(container.display as DisplayMeta, container.id),
+  }));
+
+const membershipNodes = containers
+  .filter((container) => container.id !== "container-desktop")
+  .flatMap((container) =>
+    container.itemRefs.map((itemRef) => {
+      const source = itemSources.get(createEntityKey(itemRef.entityType, itemRef.entityId));
+
+      if (!source) {
+        throw new Error(
+          `Display node source is missing for ${itemRef.entityType}:${itemRef.entityId}.`,
+        );
+      }
+
+      return {
+        id: `node-${itemRef.entityType}-${itemRef.entityId}`,
+        label: source.label,
+        entityType: itemRef.entityType,
+        entityId: itemRef.entityId,
+        parentContainerId: container.id,
+        display: requireSpatialDisplayMeta(
+          source.display,
+          `${itemRef.entityType}:${itemRef.entityId}`,
+        ),
+      };
+    }),
+  );
+
+export const displayNodes = [...sectionNodes, ...membershipNodes];

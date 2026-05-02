@@ -3,6 +3,7 @@ export {
   getCertifications,
   getContainers,
   getDisplayNodes,
+  getDisplayMetadataAudit,
   getEducation,
   getExperience,
   getFeaturedCertifications,
@@ -18,3 +19,4 @@ export {
 } from "@/lib/content/queries";
 export type { SearchResult } from "@/lib/content/queries";
 export type * from "@/lib/content/schemas";
+export type { DisplayMetadataAudit } from "@/lib/display/helpers";

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { displayMetaSchema } from "@/lib/display/types";
+import { displayMetaSchema, spatialDisplayMetaSchema } from "@/lib/display/types";
 
 export const navItemSchema = z.object({
   label: z.string(),
@@ -127,7 +127,7 @@ export const projectSchema = z.object({
   sortOrder: z.number(),
   createdAt: z.string(),
   updatedAt: z.string(),
-  display: displayMetaSchema,
+  display: spatialDisplayMetaSchema,
 });
 
 export const certificationStatusSchema = z.enum([
@@ -152,7 +152,7 @@ export const certificationSchema = z.object({
   tags: z.array(z.string()),
   featured: z.boolean(),
   sortOrder: z.number(),
-  display: displayMetaSchema,
+  display: spatialDisplayMetaSchema,
 });
 
 export const skillCategorySchema = z.enum([
@@ -191,7 +191,7 @@ export const resumeAssetSchema = z.object({
   featured: z.boolean(),
   sortOrder: z.number(),
   tags: z.array(z.string()),
-  display: displayMetaSchema,
+  display: spatialDisplayMetaSchema,
 });
 
 export const awardActivitySchema = z.object({
@@ -234,7 +234,7 @@ export const contentContainerSchema = z.object({
   parentContainerId: z.string().nullable(),
   itemRefs: z.array(itemRefSchema),
   sortOrder: z.number(),
-  display: displayMetaSchema,
+  display: spatialDisplayMetaSchema,
 });
 
 export const displayNodeSchema = z.object({
@@ -243,7 +243,7 @@ export const displayNodeSchema = z.object({
   entityType: itemRefSchema.shape.entityType,
   entityId: z.string(),
   parentContainerId: z.string(),
-  display: displayMetaSchema,
+  display: spatialDisplayMetaSchema,
 });
 
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
