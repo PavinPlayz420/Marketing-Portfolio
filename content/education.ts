@@ -29,7 +29,7 @@ export const education = [
       icon: "graduation-cap",
       accentColor: "#0f766e",
       folder: "About Me",
-      openMode: "page",
+      openMode: "window",
       route: "/about",
       desktop: { x: 120, y: 120, width: 520, height: 360, defaultWindowState: "normal" },
       scene3d: { x: 0, y: 1, z: 2, rotation: [0, 0.1, 0], scale: 1 },

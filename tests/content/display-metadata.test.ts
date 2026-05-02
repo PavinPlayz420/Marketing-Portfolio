@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { validateAllContent } from "@/lib/content";
+import { getResolvedDisplayGraph, validateAllContent } from "@/lib/content";
 
 const REQUIRED_CONTAINER_IDS = [
   "container-desktop",
@@ -19,12 +19,31 @@ describe("display metadata integrity", () => {
     expect(containers.map((container) => container.id)).toEqual(REQUIRED_CONTAINER_IDS);
   });
 
-  it("provides complete desktop and scene metadata for projects, certifications, resume assets, and containers", () => {
-    const { projects, certifications, resumeAssets, containers } = validateAllContent();
-    const displayRecords = [...containers, ...projects, ...certifications, ...resumeAssets];
+  it("provides complete desktop and scene metadata for displayable records", () => {
+    const {
+      projects,
+      certifications,
+      resumeAssets,
+      containers,
+      skills,
+      profile,
+      education,
+      experience,
+    } = validateAllContent();
+    const displayRecords = [
+      ...containers,
+      ...projects,
+      ...certifications,
+      ...resumeAssets,
+      ...skills,
+      profile,
+      ...education,
+      ...experience,
+    ];
 
     for (const item of displayRecords) {
       expect(item.display.icon, item.id).toBeTruthy();
+      expect(item.display.accentColor, item.id).toBeTruthy();
       expect(item.display.folder, item.id).toBeTruthy();
       expect(item.display.openMode, item.id).toBeTruthy();
       expect(item.display.desktop?.x, item.id).toEqual(expect.any(Number));
@@ -32,6 +51,24 @@ describe("display metadata integrity", () => {
       expect(item.display.scene3d?.x, item.id).toEqual(expect.any(Number));
       expect(item.display.scene3d?.y, item.id).toEqual(expect.any(Number));
       expect(item.display.scene3d?.z, item.id).toEqual(expect.any(Number));
+    }
+  });
+
+  it("keeps resolved display graph nodes desktop-ready without missing metadata warnings", () => {
+    const graph = getResolvedDisplayGraph();
+
+    expect(graph.warnings).toEqual([]);
+
+    for (const node of graph.nodes) {
+      expect(node.icon, node.id).toBeTruthy();
+      expect(node.folder, node.id).toBeTruthy();
+      expect(node.openMode, node.id).toBeTruthy();
+      expect(node.desktop.x, node.id).toEqual(expect.any(Number));
+      expect(node.desktop.y, node.id).toEqual(expect.any(Number));
+      expect(node.scene3d.x, node.id).toEqual(expect.any(Number));
+      expect(node.scene3d.y, node.id).toEqual(expect.any(Number));
+      expect(node.scene3d.z, node.id).toEqual(expect.any(Number));
+      expect(node.warnings, node.id).toEqual([]);
     }
   });
 

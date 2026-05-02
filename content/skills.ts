@@ -1,3 +1,31 @@
+function createSkillDisplay(icon: string, accentColor: string, sortOrder: number) {
+  const index = sortOrder - 1;
+  const column = index % 5;
+  const row = Math.floor(index / 5);
+
+  return {
+    icon,
+    accentColor,
+    folder: "Skills",
+    openMode: "window" as const,
+    route: "/about",
+    desktop: {
+      x: 110 + column * 52,
+      y: 100 + row * 44,
+      width: 360,
+      height: 240,
+      defaultWindowState: "normal" as const,
+    },
+    scene3d: {
+      x: -1.8 + column * 0.9,
+      y: 0.85 + row * 0.05,
+      z: 1.4 + row * 0.28,
+      rotation: [0, -0.16 + column * 0.08, 0] as [number, number, number],
+      scale: 0.9,
+    },
+  };
+}
+
 export const skills = [
   {
     id: "skill-digital-marketing",
@@ -10,14 +38,7 @@ export const skills = [
     tags: ["marketing", "digital"],
     featured: true,
     sortOrder: 1,
-    display: {
-      icon: "megaphone",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 110, y: 100, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 1.2, y: 0.9, z: 1.4, rotation: [0, 0.1, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("megaphone", "#2563eb", 1),
   },
   {
     id: "skill-content-planning",
@@ -30,14 +51,7 @@ export const skills = [
     tags: ["content", "planning"],
     featured: true,
     sortOrder: 2,
-    display: {
-      icon: "calendar",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 150, y: 140, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 1.5, y: 0.9, z: 1.6, rotation: [0, 0.15, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("calendar", "#2563eb", 2),
   },
   {
     id: "skill-competitor-research",
@@ -50,7 +64,7 @@ export const skills = [
     tags: ["research", "competitors"],
     featured: false,
     sortOrder: 3,
-    display: { icon: "search", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("search", "#2563eb", 3),
   },
   {
     id: "skill-market-research",
@@ -63,7 +77,7 @@ export const skills = [
     tags: ["market", "research"],
     featured: false,
     sortOrder: 4,
-    display: { icon: "map", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("map", "#2563eb", 4),
   },
   {
     id: "skill-seo-sem",
@@ -76,7 +90,7 @@ export const skills = [
     tags: ["seo", "sem", "search"],
     featured: false,
     sortOrder: 5,
-    display: { icon: "target", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("target", "#2563eb", 5),
   },
   {
     id: "skill-customer-journey",
@@ -89,7 +103,7 @@ export const skills = [
     tags: ["journey", "audience"],
     featured: false,
     sortOrder: 6,
-    display: { icon: "route", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("route", "#2563eb", 6),
   },
   {
     id: "skill-ab-testing",
@@ -102,7 +116,7 @@ export const skills = [
     tags: ["testing", "optimization"],
     featured: false,
     sortOrder: 7,
-    display: { icon: "split", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("split", "#2563eb", 7),
   },
   {
     id: "skill-campaign-reporting",
@@ -115,7 +129,7 @@ export const skills = [
     tags: ["reporting", "campaigns"],
     featured: true,
     sortOrder: 8,
-    display: { icon: "file-chart-column", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("file-chart-column", "#2563eb", 8),
   },
   {
     id: "skill-ga4",
@@ -128,14 +142,7 @@ export const skills = [
     tags: ["ga4", "analytics", "measurement"],
     featured: true,
     sortOrder: 9,
-    display: {
-      icon: "bar-chart-3",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 190, y: 180, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 1.8, y: 0.9, z: 1.8, rotation: [0, 0.2, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("bar-chart-3", "#d97706", 9),
   },
   {
     id: "skill-excel",
@@ -148,14 +155,7 @@ export const skills = [
     tags: ["excel", "spreadsheets"],
     featured: true,
     sortOrder: 10,
-    display: {
-      icon: "sheet",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 230, y: 220, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 2.1, y: 0.9, z: 2, rotation: [0, 0.25, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("sheet", "#15803d", 10),
   },
   {
     id: "skill-google-sheets",
@@ -168,7 +168,7 @@ export const skills = [
     tags: ["sheets", "spreadsheets", "scripts"],
     featured: true,
     sortOrder: 11,
-    display: { icon: "table", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("table", "#15803d", 11),
   },
   {
     id: "skill-power-bi",
@@ -181,7 +181,7 @@ export const skills = [
     tags: ["power bi", "bi", "dashboards"],
     featured: true,
     sortOrder: 12,
-    display: { icon: "monitor-up", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("monitor-up", "#d97706", 12),
   },
   {
     id: "skill-dashboard-design",
@@ -194,7 +194,7 @@ export const skills = [
     tags: ["dashboards", "layout"],
     featured: true,
     sortOrder: 13,
-    display: { icon: "layout-dashboard", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("layout-dashboard", "#d97706", 13),
   },
   {
     id: "skill-data-visualisation",
@@ -207,7 +207,7 @@ export const skills = [
     tags: ["visualisation", "charts"],
     featured: true,
     sortOrder: 14,
-    display: { icon: "chart-column", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("chart-column", "#d97706", 14),
   },
   {
     id: "skill-performance-metrics",
@@ -220,7 +220,7 @@ export const skills = [
     tags: ["metrics", "ctr", "cvr", "engagement"],
     featured: false,
     sortOrder: 15,
-    display: { icon: "gauge", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("gauge", "#d97706", 15),
   },
   {
     id: "skill-canva",
@@ -233,14 +233,7 @@ export const skills = [
     tags: ["canva", "creative"],
     featured: true,
     sortOrder: 16,
-    display: {
-      icon: "palette",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 270, y: 260, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 2.4, y: 0.9, z: 2.2, rotation: [0, 0.3, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("palette", "#0f766e", 16),
   },
   {
     id: "skill-photoshop-lightroom",
@@ -253,7 +246,7 @@ export const skills = [
     tags: ["photoshop", "lightroom", "creative"],
     featured: false,
     sortOrder: 17,
-    display: { icon: "image", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("image", "#0f766e", 17),
   },
   {
     id: "skill-chatgpt",
@@ -266,7 +259,7 @@ export const skills = [
     tags: ["ai", "workflow"],
     featured: false,
     sortOrder: 18,
-    display: { icon: "sparkles", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("sparkles", "#0f766e", 18),
   },
   {
     id: "skill-short-form",
@@ -279,7 +272,7 @@ export const skills = [
     tags: ["short-form", "content"],
     featured: true,
     sortOrder: 19,
-    display: { icon: "clapperboard", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("clapperboard", "#0f766e", 19),
   },
   {
     id: "skill-instagram",
@@ -292,7 +285,7 @@ export const skills = [
     tags: ["platform", "instagram"],
     featured: false,
     sortOrder: 20,
-    display: { icon: "instagram", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("instagram", "#db2777", 20),
   },
   {
     id: "skill-tiktok",
@@ -305,14 +298,7 @@ export const skills = [
     tags: ["platform", "tiktok"],
     featured: true,
     sortOrder: 21,
-    display: {
-      icon: "music-4",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 310, y: 300, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 2.7, y: 0.9, z: 2.4, rotation: [0, 0.35, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("music-4", "#db2777", 21),
   },
   {
     id: "skill-facebook",
@@ -325,7 +311,7 @@ export const skills = [
     tags: ["platform", "facebook"],
     featured: false,
     sortOrder: 22,
-    display: { icon: "facebook", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("facebook", "#db2777", 22),
   },
   {
     id: "skill-youtube",
@@ -338,7 +324,7 @@ export const skills = [
     tags: ["platform", "youtube"],
     featured: false,
     sortOrder: 23,
-    display: { icon: "video", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("video", "#db2777", 23),
   },
   {
     id: "skill-linkedin",
@@ -351,7 +337,7 @@ export const skills = [
     tags: ["platform", "linkedin"],
     featured: true,
     sortOrder: 24,
-    display: { icon: "briefcase-business", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("briefcase-business", "#db2777", 24),
   },
   {
     id: "skill-google-ads",
@@ -364,7 +350,7 @@ export const skills = [
     tags: ["platform", "google ads"],
     featured: false,
     sortOrder: 25,
-    display: { icon: "mouse-pointer-click", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("mouse-pointer-click", "#db2777", 25),
   },
   {
     id: "skill-meta-ads",
@@ -377,7 +363,7 @@ export const skills = [
     tags: ["platform", "meta ads"],
     featured: false,
     sortOrder: 26,
-    display: { icon: "badge-dollar-sign", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("badge-dollar-sign", "#db2777", 26),
   },
   {
     id: "skill-xiaohongshu",
@@ -390,7 +376,7 @@ export const skills = [
     tags: ["platform", "xiaohongshu"],
     featured: true,
     sortOrder: 27,
-    display: { icon: "globe-2", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("globe-2", "#db2777", 27),
   },
   {
     id: "skill-douyin",
@@ -403,7 +389,7 @@ export const skills = [
     tags: ["platform", "douyin"],
     featured: false,
     sortOrder: 28,
-    display: { icon: "earth", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("earth", "#db2777", 28),
   },
   {
     id: "skill-bilibili",
@@ -416,7 +402,7 @@ export const skills = [
     tags: ["platform", "bilibili"],
     featured: false,
     sortOrder: 29,
-    display: { icon: "tv", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("tv", "#db2777", 29),
   },
   {
     id: "skill-wechat",
@@ -429,7 +415,7 @@ export const skills = [
     tags: ["platform", "wechat"],
     featured: false,
     sortOrder: 30,
-    display: { icon: "messages-square", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("messages-square", "#db2777", 30),
   },
   {
     id: "skill-reporting-metrics",
@@ -442,7 +428,7 @@ export const skills = [
     tags: ["metrics", "reporting"],
     featured: false,
     sortOrder: 31,
-    display: { icon: "activity", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("activity", "#475569", 31),
   },
   {
     id: "skill-english",
@@ -455,14 +441,7 @@ export const skills = [
     tags: ["language"],
     featured: true,
     sortOrder: 32,
-    display: {
-      icon: "languages",
-      folder: "Skills",
-      openMode: "page",
-      route: "/about",
-      desktop: { x: 350, y: 340, width: 360, height: 240, defaultWindowState: "normal" },
-      scene3d: { x: 3, y: 0.9, z: 2.6, rotation: [0, 0.4, 0], scale: 0.9 },
-    },
+    display: createSkillDisplay("languages", "#7c3aed", 32),
   },
   {
     id: "skill-malay",
@@ -475,7 +454,7 @@ export const skills = [
     tags: ["language"],
     featured: true,
     sortOrder: 33,
-    display: { icon: "languages", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("languages", "#7c3aed", 33),
   },
   {
     id: "skill-mandarin",
@@ -488,7 +467,7 @@ export const skills = [
     tags: ["language", "cross-border"],
     featured: true,
     sortOrder: 34,
-    display: { icon: "languages", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("languages", "#7c3aed", 34),
   },
   {
     id: "skill-tamil",
@@ -501,6 +480,6 @@ export const skills = [
     tags: ["language"],
     featured: true,
     sortOrder: 35,
-    display: { icon: "languages", folder: "Skills", openMode: "page", route: "/about" },
+    display: createSkillDisplay("languages", "#7c3aed", 35),
   },
 ];

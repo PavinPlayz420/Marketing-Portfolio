@@ -126,9 +126,20 @@ V1 already includes:
 - scene3d metadata
 - content containers
 - display nodes
+- `getResolvedDisplayGraph()`
 - `/desktop-preview` debug route
 
 This means a later fake desktop shell, draggable window system, modal UI, or 3D scene can reuse the same content graph without changing the portfolio records themselves.
+
+### Open Mode Strategy
+
+- top-level containers use `folder`
+- projects use `window` and keep their canonical `/projects/[slug]` route
+- certifications use `modal` and resolve back to `/certifications`
+- resume assets use `download` and point to the file asset path
+- profile, education, experience, and skills use `window` and resolve back to `/about`
+
+`getResolvedDisplayGraph()` returns the normalized container and node graph so future desktop or 3D UI work does not need to resolve raw IDs in route components.
 
 ## Cloud Run Deployment
 

@@ -10,8 +10,13 @@ import type {
   Skill,
 } from "@/lib/content/schemas";
 import {
+  displayMetaSchema,
   spatialDisplayMetaSchema,
+  type DesktopMeta,
+  type DefaultWindowState,
   type DisplayMeta,
+  type OpenMode,
+  type Scene3DMeta,
   type SpatialDisplayMeta,
 } from "@/lib/display/types";
 
@@ -32,7 +37,18 @@ type DisplayAuditNodeSpec = {
   entityType: DisplayNode["entityType"];
   entityId: string;
   parentContainerId: string;
-  display: SpatialDisplayMeta;
+  display: SpatialDisplayMeta | null;
+};
+
+type DisplayEntitySource = {
+  label: string;
+  display: DisplayMeta;
+};
+
+type DisplayableRecord = {
+  id: string;
+  label: string;
+  display: DisplayMeta;
 };
 
 export type DisplayCoverageSummary = {
@@ -45,6 +61,53 @@ export type DisplayCoverageSummary = {
 export type DisplayMetadataAudit = {
   coverage: DisplayCoverageSummary[];
   issues: string[];
+};
+
+export type NormalizedDesktopMeta = {
+  x: number | null;
+  y: number | null;
+  width: number | null;
+  height: number | null;
+  defaultWindowState: DefaultWindowState | null;
+};
+
+export type NormalizedScene3DMeta = {
+  x: number | null;
+  y: number | null;
+  z: number | null;
+  rotation: [number, number, number] | null;
+  scale: number | null;
+};
+
+export type ResolvedDisplayGraphNode = {
+  id: string;
+  displayNodeId: string;
+  label: string;
+  title: string;
+  entityType: DisplayNode["entityType"];
+  entityId: string;
+  parentContainerId: string;
+  parentContainerName: string;
+  route: string | null;
+  externalUrl: string | null;
+  openMode: OpenMode | null;
+  icon: string | null;
+  accentColor: string | null;
+  folder: string | null;
+  desktop: NormalizedDesktopMeta;
+  scene3d: NormalizedScene3DMeta;
+  warnings: string[];
+};
+
+export type ResolvedDisplayGraphContainer = ContentContainer & {
+  children: ResolvedDisplayGraphNode[];
+  warnings: string[];
+};
+
+export type ResolvedDisplayGraph = {
+  containers: ResolvedDisplayGraphContainer[];
+  nodes: ResolvedDisplayGraphNode[];
+  warnings: string[];
 };
 
 const DISPLAY_CONTAINER_BLUEPRINT = [
@@ -60,6 +123,15 @@ const DISPLAY_CONTAINER_BLUEPRINT = [
   { id: "container-about", name: "About Me", parentContainerId: "container-desktop" },
   { id: "container-contact", name: "Contact", parentContainerId: "container-desktop" },
 ] as const;
+
+/**
+ * Fake-desktop / 3D open-mode strategy:
+ * - Root and top-level navigation containers use `folder`.
+ * - Projects use `window` and keep their canonical project page route.
+ * - Certifications use `modal` and point back to `/certifications`.
+ * - Resume assets use `download` and point to the file asset route.
+ * - About/profile/education/experience/skills use `window` and point to `/about`.
+ */
 
 export function sortBySortOrder<T extends { sortOrder: number }>(items: T[]): T[] {
   return [...items].sort((left, right) => left.sortOrder - right.sortOrder);
@@ -102,6 +174,62 @@ export function requireSpatialDisplayMeta(display: DisplayMeta, label: string): 
   return parsed.data;
 }
 
+export function getDesktopReadinessWarnings(display: DisplayMeta | undefined, label: string): string[] {
+  const warnings: string[] = [];
+
+  if (!display?.icon) {
+    warnings.push(`${label} is missing display.icon.`);
+  }
+
+  if (!display?.folder) {
+    warnings.push(`${label} is missing display.folder.`);
+  }
+
+  if (!display?.openMode) {
+    warnings.push(`${label} is missing display.openMode.`);
+  }
+
+  if (typeof display?.desktop?.x !== "number") {
+    warnings.push(`${label} is missing display.desktop.x.`);
+  }
+
+  if (typeof display?.desktop?.y !== "number") {
+    warnings.push(`${label} is missing display.desktop.y.`);
+  }
+
+  if (typeof display?.scene3d?.x !== "number") {
+    warnings.push(`${label} is missing display.scene3d.x.`);
+  }
+
+  if (typeof display?.scene3d?.y !== "number") {
+    warnings.push(`${label} is missing display.scene3d.y.`);
+  }
+
+  if (typeof display?.scene3d?.z !== "number") {
+    warnings.push(`${label} is missing display.scene3d.z.`);
+  }
+
+  return warnings;
+}
+
+export function getDisplayMetadataWarnings(display: DisplayMeta | undefined, label: string): string[] {
+  const warnings = [...getDesktopReadinessWarnings(display, label)];
+
+  if (!display?.accentColor) {
+    warnings.push(`${label} is missing display.accentColor.`);
+  }
+
+  const parsed = displayMetaSchema.safeParse(display ?? {});
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      warnings.push(`${label}: ${issue.message}`);
+    }
+  }
+
+  return warnings;
+}
+
 function createEntityKey(entityType: DisplayNode["entityType"], entityId: string): string {
   return `${entityType}:${entityId}`;
 }
@@ -111,7 +239,7 @@ function createEntitySource(
   entityId: string,
   label: string,
   display: DisplayMeta,
-): [string, { label: string; display: DisplayMeta }] {
+): [string, DisplayEntitySource] {
   return [createEntityKey(entityType, entityId), { label, display }];
 }
 
@@ -126,6 +254,7 @@ function createNodeKey(spec: {
 function snapshotDisplay(display: SpatialDisplayMeta) {
   return {
     icon: display.icon,
+    accentColor: display.accentColor,
     folder: display.folder,
     openMode: display.openMode,
     route: display.route ?? null,
@@ -135,19 +264,190 @@ function snapshotDisplay(display: SpatialDisplayMeta) {
   };
 }
 
-export function buildDisplayMetadataAudit({
-  containers,
-  displayNodes,
-  projects,
-  certifications,
-  resumeAssets,
-  skills,
-  profile,
-  education,
-  experience,
-}: DisplayAuditInput): DisplayMetadataAudit {
+function collectDisplayableRecords(input: DisplayAuditInput): DisplayableRecord[] {
+  return [
+    ...input.containers.map((container) => ({
+      id: container.id,
+      label: container.name,
+      display: container.display,
+    })),
+    ...input.projects.map((project) => ({
+      id: project.id,
+      label: project.title,
+      display: project.display,
+    })),
+    ...input.certifications.map((certification) => ({
+      id: certification.id,
+      label: certification.title,
+      display: certification.display,
+    })),
+    ...input.resumeAssets.map((resumeAsset) => ({
+      id: resumeAsset.id,
+      label: resumeAsset.title,
+      display: resumeAsset.display,
+    })),
+    ...input.skills.map((skill) => ({
+      id: skill.id,
+      label: skill.name,
+      display: skill.display,
+    })),
+    {
+      id: input.profile.id,
+      label: input.profile.fullName,
+      display: input.profile.display,
+    },
+    ...input.education.map((record) => ({
+      id: record.id,
+      label: record.institution,
+      display: record.display,
+    })),
+    ...input.experience.map((record) => ({
+      id: record.id,
+      label: record.role,
+      display: record.display,
+    })),
+  ];
+}
+
+function buildEntitySourceMap(input: DisplayAuditInput): Map<string, DisplayEntitySource> {
+  return new Map<string, DisplayEntitySource>([
+    ...input.projects.map((project) =>
+      createEntitySource("project", project.id, project.title, project.display as DisplayMeta),
+    ),
+    ...input.certifications.map((certification) =>
+      createEntitySource(
+        "certification",
+        certification.id,
+        certification.title,
+        certification.display as DisplayMeta,
+      ),
+    ),
+    ...input.resumeAssets.map((resumeAsset) =>
+      createEntitySource(
+        "resumeAsset",
+        resumeAsset.id,
+        resumeAsset.title,
+        resumeAsset.display as DisplayMeta,
+      ),
+    ),
+    ...input.skills.map((skill) =>
+      createEntitySource("skill", skill.id, skill.name, skill.display as DisplayMeta),
+    ),
+    createEntitySource(
+      "profile",
+      input.profile.id,
+      input.profile.fullName,
+      input.profile.display as DisplayMeta,
+    ),
+    ...input.education.map((record) =>
+      createEntitySource(
+        "education",
+        record.id,
+        record.institution,
+        record.display as DisplayMeta,
+      ),
+    ),
+    ...input.experience.map((record) =>
+      createEntitySource("experience", record.id, record.role, record.display as DisplayMeta),
+    ),
+    ...input.containers.map((container) =>
+      createEntitySource(
+        "container",
+        container.id,
+        container.name,
+        container.display as DisplayMeta,
+      ),
+    ),
+  ]);
+}
+
+function getSpatialDisplayMeta(
+  display: DisplayMeta,
+  label: string,
+  issues: string[],
+): SpatialDisplayMeta | null {
+  const parsed = spatialDisplayMetaSchema.safeParse(display);
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      issues.push(`${label}: ${issue.message}`);
+    }
+    return null;
+  }
+
+  return parsed.data;
+}
+
+function normalizeDesktopMeta(desktop?: DesktopMeta): NormalizedDesktopMeta {
+  return {
+    x: typeof desktop?.x === "number" ? desktop.x : null,
+    y: typeof desktop?.y === "number" ? desktop.y : null,
+    width: typeof desktop?.width === "number" ? desktop.width : null,
+    height: typeof desktop?.height === "number" ? desktop.height : null,
+    defaultWindowState: desktop?.defaultWindowState ?? null,
+  };
+}
+
+function normalizeScene3DMeta(scene3d?: Scene3DMeta): NormalizedScene3DMeta {
+  return {
+    x: typeof scene3d?.x === "number" ? scene3d.x : null,
+    y: typeof scene3d?.y === "number" ? scene3d.y : null,
+    z: typeof scene3d?.z === "number" ? scene3d.z : null,
+    rotation: scene3d?.rotation ?? null,
+    scale: typeof scene3d?.scale === "number" ? scene3d.scale : null,
+  };
+}
+
+export function buildResolvedDisplayGraph(input: DisplayAuditInput): ResolvedDisplayGraph {
+  const entitySourceMap = buildEntitySourceMap(input);
+  const containerById = new Map(input.containers.map((container) => [container.id, container]));
+
+  const nodes = input.displayNodes.map<ResolvedDisplayGraphNode>((node) => {
+    const source = entitySourceMap.get(createEntityKey(node.entityType, node.entityId));
+    const warnings = [
+      ...(source
+        ? []
+        : [`Display node ${node.id} references missing ${node.entityType}:${node.entityId}.`]),
+      ...getDisplayMetadataWarnings(node.display, `Display node ${node.id}`),
+    ];
+
+    return {
+      id: node.id,
+      displayNodeId: node.id,
+      label: node.label,
+      title: source?.label ?? node.label,
+      entityType: node.entityType,
+      entityId: node.entityId,
+      parentContainerId: node.parentContainerId,
+      parentContainerName: containerById.get(node.parentContainerId)?.name ?? node.parentContainerId,
+      route: node.display.route ?? null,
+      externalUrl: node.display.externalUrl ?? null,
+      openMode: node.display.openMode ?? null,
+      icon: node.display.icon ?? null,
+      accentColor: node.display.accentColor ?? null,
+      folder: node.display.folder ?? null,
+      desktop: normalizeDesktopMeta(node.display.desktop),
+      scene3d: normalizeScene3DMeta(node.display.scene3d),
+      warnings,
+    };
+  });
+
+  const containers = input.containers.map<ResolvedDisplayGraphContainer>((container) => ({
+    ...container,
+    children: nodes.filter((node) => node.parentContainerId === container.id),
+    warnings: getDisplayMetadataWarnings(container.display, `Container ${container.id}`),
+  }));
+
+  return {
+    containers,
+    nodes,
+    warnings: [...containers.flatMap((container) => container.warnings), ...nodes.flatMap((node) => node.warnings)],
+  };
+}
+
+export function buildDisplayMetadataAudit(input: DisplayAuditInput): DisplayMetadataAudit {
   const issues: string[] = [];
-  const containerIds = containers.map((container) => container.id);
+  const containerIds = input.containers.map((container) => container.id);
   const expectedContainerIds = DISPLAY_CONTAINER_BLUEPRINT.map((container) => container.id);
 
   if (JSON.stringify(containerIds) !== JSON.stringify(expectedContainerIds)) {
@@ -156,7 +456,11 @@ export function buildDisplayMetadataAudit({
     );
   }
 
-  const containerById = new Map(containers.map((container) => [container.id, container]));
+  for (const record of collectDisplayableRecords(input)) {
+    issues.push(...getDisplayMetadataWarnings(record.display, record.id));
+  }
+
+  const containerById = new Map(input.containers.map((container) => [container.id, container]));
 
   for (const blueprint of DISPLAY_CONTAINER_BLUEPRINT) {
     const container = containerById.get(blueprint.id);
@@ -179,65 +483,19 @@ export function buildDisplayMetadataAudit({
     }
   }
 
-  const entitySourceMap = new Map<
-    string,
-    { label: string; display: DisplayMeta }
-  >([
-    ...projects.map((project) =>
-      createEntitySource("project", project.id, project.title, project.display as DisplayMeta),
-    ),
-    ...certifications.map((certification) =>
-      createEntitySource(
-        "certification",
-        certification.id,
-        certification.title,
-        certification.display as DisplayMeta,
-      ),
-    ),
-    ...resumeAssets.map((resumeAsset) =>
-      createEntitySource(
-        "resumeAsset",
-        resumeAsset.id,
-        resumeAsset.title,
-        resumeAsset.display as DisplayMeta,
-      ),
-    ),
-    ...skills.map((skill) =>
-      createEntitySource("skill", skill.id, skill.name, skill.display as DisplayMeta),
-    ),
-    createEntitySource("profile", profile.id, profile.fullName, profile.display as DisplayMeta),
-    ...education.map((record) =>
-      createEntitySource(
-        "education",
-        record.id,
-        record.institution,
-        record.display as DisplayMeta,
-      ),
-    ),
-    ...experience.map((record) =>
-      createEntitySource("experience", record.id, record.role, record.display as DisplayMeta),
-    ),
-    ...containers.map((container) =>
-      createEntitySource(
-        "container",
-        container.id,
-        container.name,
-        container.display as DisplayMeta,
-      ),
-    ),
-  ]);
+  const entitySourceMap = buildEntitySourceMap(input);
 
-  const sectionNodeSpecs: DisplayAuditNodeSpec[] = containers
+  const sectionNodeSpecs: DisplayAuditNodeSpec[] = input.containers
     .filter((container) => container.parentContainerId === "container-desktop")
     .map((container) => ({
       label: container.name,
       entityType: "container",
       entityId: container.id,
       parentContainerId: "container-desktop",
-      display: requireSpatialDisplayMeta(container.display, container.id),
+      display: getSpatialDisplayMeta(container.display, container.id, issues),
     }));
 
-  const membershipNodeSpecs: DisplayAuditNodeSpec[] = containers
+  const membershipNodeSpecs: DisplayAuditNodeSpec[] = input.containers
     .filter((container) => container.id !== "container-desktop")
     .flatMap((container) =>
       container.itemRefs.flatMap((itemRef) => {
@@ -256,9 +514,10 @@ export function buildDisplayMetadataAudit({
             entityType: itemRef.entityType,
             entityId: itemRef.entityId,
             parentContainerId: container.id,
-            display: requireSpatialDisplayMeta(
+            display: getSpatialDisplayMeta(
               source.display,
               `${itemRef.entityType}:${itemRef.entityId}`,
+              issues,
             ),
           },
         ];
@@ -268,7 +527,7 @@ export function buildDisplayMetadataAudit({
   const requiredNodeSpecs = [...sectionNodeSpecs, ...membershipNodeSpecs];
   const nodeMap = new Map<string, DisplayNode[]>();
 
-  for (const node of displayNodes) {
+  for (const node of input.displayNodes) {
     const key = createNodeKey(node);
     const siblings = nodeMap.get(key) ?? [];
     siblings.push(node);
@@ -306,14 +565,16 @@ export function buildDisplayMetadataAudit({
       );
     }
 
-    const nodeDisplay = requireSpatialDisplayMeta(node.display, `display node ${node.id}`);
+    const nodeDisplay = getSpatialDisplayMeta(node.display, `display node ${node.id}`, issues);
 
-    if (
-      JSON.stringify(snapshotDisplay(nodeDisplay)) !== JSON.stringify(snapshotDisplay(spec.display))
-    ) {
-      issues.push(
-        `Display node ${node.id} metadata drifted from ${spec.entityType}:${spec.entityId}.`,
-      );
+    if (nodeDisplay && spec.display) {
+      if (
+        JSON.stringify(snapshotDisplay(nodeDisplay)) !== JSON.stringify(snapshotDisplay(spec.display))
+      ) {
+        issues.push(
+          `Display node ${node.id} metadata drifted from ${spec.entityType}:${spec.entityId}.`,
+        );
+      }
     }
   }
 
@@ -324,7 +585,7 @@ export function buildDisplayMetadataAudit({
       expected: sectionNodeSpecs.length,
       mapped: sectionNodeSpecs.filter((spec) => nodeMap.has(createNodeKey(spec))).length,
     },
-    ...containers
+    ...input.containers
       .filter((container) => container.id !== "container-desktop")
       .map((container) => ({
         id: container.id,

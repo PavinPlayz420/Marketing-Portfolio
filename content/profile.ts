@@ -18,7 +18,7 @@ export const profile = {
     icon: "user-round",
     accentColor: "#0f172a",
     folder: "About Me",
-    openMode: "page",
+    openMode: "window",
     route: "/about",
     desktop: { x: 90, y: 90, width: 560, height: 340, defaultWindowState: "normal" },
     scene3d: { x: 0, y: 1, z: 1.5, rotation: [0, 0, 0], scale: 1 },

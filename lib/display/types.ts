@@ -109,6 +109,7 @@ export const spatialDisplayMetaSchema = withDisplayTargetValidation(
 );
 
 export type OpenMode = z.infer<typeof openModeSchema>;
+export type DefaultWindowState = z.infer<typeof defaultWindowStateSchema>;
 export type DesktopMeta = z.infer<typeof desktopMetaSchema>;
 export type Scene3DMeta = z.infer<typeof scene3dMetaSchema>;
 export type DisplayMeta = z.infer<typeof displayMetaSchema>;

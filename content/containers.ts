@@ -107,11 +107,18 @@ export const containers = [
     itemRefs: [
       { entityType: "skill", entityId: "skill-digital-marketing" },
       { entityType: "skill", entityId: "skill-content-planning" },
+      { entityType: "skill", entityId: "skill-competitor-research" },
+      { entityType: "skill", entityId: "skill-market-research" },
+      { entityType: "skill", entityId: "skill-campaign-reporting" },
       { entityType: "skill", entityId: "skill-ga4" },
       { entityType: "skill", entityId: "skill-excel" },
+      { entityType: "skill", entityId: "skill-google-sheets" },
+      { entityType: "skill", entityId: "skill-power-bi" },
+      { entityType: "skill", entityId: "skill-dashboard-design" },
       { entityType: "skill", entityId: "skill-canva" },
       { entityType: "skill", entityId: "skill-tiktok" },
       { entityType: "skill", entityId: "skill-english" },
+      { entityType: "skill", entityId: "skill-mandarin" },
     ],
     sortOrder: 5,
     display: {

@@ -1,7 +1,8 @@
-import { getDisplayMetadataAudit, validateAllContent } from "../lib/content";
+import { getDisplayMetadataAudit, getResolvedDisplayGraph, validateAllContent } from "../lib/content";
 
 const datasets = validateAllContent();
 const audit = getDisplayMetadataAudit();
+const graph = getResolvedDisplayGraph();
 
 console.log("Content validation passed.");
 console.log(
@@ -13,7 +14,9 @@ console.log(
       resumeAssets: datasets.resumeAssets.length,
       containers: datasets.containers.length,
       displayNodes: datasets.displayNodes.length,
+      resolvedGraphNodes: graph.nodes.length,
       displayCoverage: audit.coverage,
+      graphWarnings: graph.warnings.length,
     },
     null,
     2,

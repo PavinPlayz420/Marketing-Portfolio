@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   getCertifications,
+  getDisplayNodes,
+  getDisplayMetadataAudit,
+  getResolvedDisplayGraph,
   getFeaturedCertifications,
   getFeaturedProjects,
   getProjectBySlug,
@@ -75,5 +78,59 @@ describe("content queries", () => {
     const projects = getProjects();
 
     expect(projects[0]?.sortOrder).toBeLessThanOrEqual(projects[1]?.sortOrder ?? 0);
+  });
+
+  it("resolves a desktop graph with normalized nodes and consistent open modes", () => {
+    const graph = getResolvedDisplayGraph();
+    const projectsFolder = graph.containers.find((container) => container.id === "container-projects");
+    const certificationNode = graph.nodes.find(
+      (node) => node.entityType === "certification" && node.entityId === "cert-google-analytics",
+    );
+    const projectNode = graph.nodes.find(
+      (node) =>
+        node.entityType === "project" &&
+        node.entityId === "project-real-time-excel-dashboard",
+    );
+    const resumeNode = graph.nodes.find(
+      (node) => node.entityType === "resumeAsset" && node.entityId === "resume-en",
+    );
+    const aboutNode = graph.nodes.find(
+      (node) => node.entityType === "profile" && node.entityId === "profile-main",
+    );
+
+    expect(projectsFolder?.display.openMode).toBe("folder");
+    expect(projectsFolder?.children.length).toBe(4);
+    expect(projectNode).toMatchObject({
+      title: "Real-Time Excel / Google Sheets Marketing Dashboard",
+      parentContainerId: "container-projects",
+      route: "/projects/real-time-excel-dashboard",
+      openMode: "window",
+    });
+    expect(certificationNode).toMatchObject({
+      title: "Google Analytics Certification",
+      parentContainerId: "container-certifications",
+      route: "/certifications",
+      openMode: "modal",
+    });
+    expect(resumeNode).toMatchObject({
+      title: "English Resume",
+      parentContainerId: "container-resume",
+      openMode: "download",
+    });
+    expect(aboutNode).toMatchObject({
+      title: "Paven Gopala Krishnan",
+      parentContainerId: "container-about",
+      route: "/about",
+      openMode: "window",
+    });
+  });
+
+  it("keeps display nodes aligned with the resolved graph", () => {
+    const displayNodes = getDisplayNodes();
+    const graph = getResolvedDisplayGraph();
+    const audit = getDisplayMetadataAudit();
+
+    expect(graph.nodes).toHaveLength(displayNodes.length);
+    expect(audit.issues).toEqual([]);
   });
 });

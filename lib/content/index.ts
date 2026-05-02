@@ -11,6 +11,7 @@ export {
   getProfile,
   getProjectBySlug,
   getProjects,
+  getResolvedDisplayGraph,
   getResumeAssets,
   getSiteConfig,
   getSkills,
@@ -19,4 +20,9 @@ export {
 } from "@/lib/content/queries";
 export type { SearchResult } from "@/lib/content/queries";
 export type * from "@/lib/content/schemas";
-export type { DisplayMetadataAudit } from "@/lib/display/helpers";
+export type {
+  DisplayMetadataAudit,
+  ResolvedDisplayGraph,
+  ResolvedDisplayGraphContainer,
+  ResolvedDisplayGraphNode,
+} from "@/lib/display/helpers";

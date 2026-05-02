@@ -11,7 +11,12 @@ import type {
   Skill,
   SkillCategory,
 } from "@/lib/content/schemas";
-import { buildDisplayMetadataAudit, sortBySortOrder } from "@/lib/display/helpers";
+import {
+  buildDisplayMetadataAudit,
+  buildResolvedDisplayGraph,
+  sortBySortOrder,
+  type ResolvedDisplayGraph,
+} from "@/lib/display/helpers";
 
 import { validateAllContent } from "./loaders";
 
@@ -98,6 +103,22 @@ export function getDisplayMetadataAudit() {
   const datasets = validateAllContent();
 
   return buildDisplayMetadataAudit({
+    containers: datasets.containers,
+    displayNodes: datasets.displayNodes,
+    projects: datasets.projects,
+    certifications: datasets.certifications,
+    resumeAssets: datasets.resumeAssets,
+    skills: datasets.skills,
+    profile: datasets.profile,
+    education: datasets.education,
+    experience: datasets.experience,
+  });
+}
+
+export function getResolvedDisplayGraph(): ResolvedDisplayGraph {
+  const datasets = validateAllContent();
+
+  return buildResolvedDisplayGraph({
     containers: datasets.containers,
     displayNodes: datasets.displayNodes,
     projects: datasets.projects,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { DesktopDataDebug } from "@/components/sections/desktop-data-debug";
-import { getContainers, getDisplayMetadataAudit, getDisplayNodes } from "@/lib/content";
+import { getDisplayMetadataAudit, getResolvedDisplayGraph } from "@/lib/content";
 import { buildMetadata } from "@/lib/content/seo";
 
 export const metadata: Metadata = buildMetadata(
@@ -20,8 +20,7 @@ export default function DesktopPreviewPage() {
         </p>
       </div>
       <DesktopDataDebug
-        containers={getContainers()}
-        displayNodes={getDisplayNodes()}
+        graph={getResolvedDisplayGraph()}
         audit={getDisplayMetadataAudit()}
       />
     </div>
